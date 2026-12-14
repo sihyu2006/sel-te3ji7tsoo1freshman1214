@@ -1,0 +1,2177 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《大學新手村：我的生活我作主！》</title>
+  <style>
+    :root {
+      --primary: #4f7cac;
+      --primary-dark: #365980;
+      --secondary: #f4a261;
+      --accent: #2a9d8f;
+      --bg-color: #f7f9fc;
+      --card-bg: #ffffff;
+      --text-main: #2b2d42;
+      --text-muted: #6c757d;
+      --border-radius: 16px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #e0f2fe 0%, #fef3c7 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    #game-container {
+      width: 100%;
+      max-width: 960px;
+      min-height: 640px;
+      background: var(--card-bg);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 4px solid #fff;
+    }
+
+    /* 頂部狀態列 */
+    #top-bar {
+      background: var(--primary);
+      color: white;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    #top-bar.hidden {
+      display: none;
+    }
+
+    .player-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: bold;
+      font-size: 1rem;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: #fff;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-light {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--primary);
+      color: var(--primary);
+    }
+
+    /* 畫面區塊切換 */
+    .screen {
+      display: none;
+      padding: 28px;
+      flex: 1;
+      flex-direction: column;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 首頁 */
+    .title-hero {
+      text-align: center;
+      margin: auto;
+      max-width: 650px;
+    }
+
+    .title-badge {
+      display: inline-block;
+      background: #fef3c7;
+      color: #d97706;
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-weight: bold;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+
+    .title-hero h1 {
+      font-size: 2.2rem;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+
+    .title-hero h2 {
+      font-size: 1.15rem;
+      color: var(--accent);
+      margin-bottom: 20px;
+    }
+
+    .story-intro-box {
+      background: var(--bg-color);
+      padding: 20px;
+      border-radius: var(--border-radius);
+      text-align: left;
+      line-height: 1.7;
+      margin-bottom: 24px;
+      border-left: 5px solid var(--secondary);
+    }
+
+    /* 角色設定頁 */
+    .setup-form {
+      max-width: 540px;
+      margin: auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-weight: bold;
+      color: var(--primary-dark);
+    }
+
+    .form-group input, .form-group select {
+      padding: 12px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      font-size: 1rem;
+    }
+
+    .route-hint {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.9rem;
+      color: #1e40af;
+      line-height: 1.5;
+    }
+
+    /* ==================== 3. 校園路線地圖與明暗地標 ==================== */
+    .map-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .route-map-board {
+      position: relative;
+      width: 100%;
+      min-height: 490px;
+      background: linear-gradient(180deg, #dcfce7 0%, #e0f2fe 55%, #fef9c3 100%);
+      border-radius: 20px;
+      border: 3px solid #bae6fd;
+      overflow: hidden;
+      padding: 20px;
+      box-shadow: inset 0 0 24px rgba(255, 255, 255, 0.7);
+    }
+
+    .route-svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .map-landmark {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 150px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .landmark-pin {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.7rem;
+      border: 4px solid #fff;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
+      position: relative;
+      transition: all 0.25s ease;
+    }
+
+    .landmark-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 0.75rem;
+      font-weight: bold;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      border: 2px solid white;
+    }
+
+    .landmark-label {
+      margin-top: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 5px 10px;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+      border: 1.5px solid #e2e8f0;
+    }
+
+    .landmark-title {
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: var(--primary-dark);
+      line-height: 1.25;
+    }
+
+    .landmark-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* 狀態 1：目前可進行（亮色＋呼吸脈衝） */
+    .map-landmark.active-node .landmark-pin {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: white;
+      animation: pulsePin 1.6s infinite;
+    }
+    .map-landmark.active-node .landmark-badge {
+      background: #f59e0b;
+    }
+    .map-landmark.active-node .landmark-label {
+      border-color: #3b82f6;
+      background: #eff6ff;
+    }
+    .map-landmark.active-node:hover {
+      transform: translate(-50%, -54%) scale(1.06);
+    }
+
+    @keyframes pulsePin {
+      0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.65); }
+      70% { box-shadow: 0 0 0 14px rgba(59, 130, 246, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+    }
+
+    /* 狀態 2：已完成（亮綠色） */
+    .map-landmark.completed-node .landmark-pin {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: white;
+    }
+    .map-landmark.completed-node .landmark-badge {
+      background: #15803d;
+    }
+    .map-landmark.completed-node .landmark-label {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+
+    /* 狀態 3：未解鎖區域（呈現暗色灰階） */
+    .map-landmark.locked-node {
+      cursor: not-allowed;
+      filter: grayscale(90%) brightness(0.72);
+      opacity: 0.78;
+    }
+    .map-landmark.locked-node .landmark-pin {
+      background: #334155;
+      border-color: #64748b;
+      color: #cbd5e1;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    }
+    .map-landmark.locked-node .landmark-badge {
+      background: #1e293b;
+      border-color: #64748b;
+    }
+    .map-landmark.locked-node .landmark-label {
+      background: #1e293b;
+      border-color: #475569;
+    }
+    .map-landmark.locked-node .landmark-title {
+      color: #cbd5e1;
+    }
+    .map-landmark.locked-node .landmark-sub {
+      color: #94a3b8;
+    }
+
+    /* 狀態 4：隨時開放支援中心 */
+    .map-landmark.free-node .landmark-pin {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white;
+    }
+    .map-landmark.free-node .landmark-badge {
+      background: #b45309;
+    }
+    .map-landmark.free-node:hover {
+      transform: translate(-50%, -54%) scale(1.06);
+    }
+
+    @media (max-width: 680px) {
+      .route-map-board {
+        min-height: 540px;
+      }
+      .map-landmark {
+        width: 115px;
+      }
+      .landmark-pin {
+        width: 48px;
+        height: 48px;
+        font-size: 1.4rem;
+      }
+      .landmark-title {
+        font-size: 0.76rem;
+      }
+      .landmark-sub {
+        display: none;
+      }
+    }
+
+    /* ==================== 2. 深夜宿舍失眠視覺場景 ==================== */
+    .scene-visual-box {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      border: 2px solid #cbd5e1;
+      background: #0f172a;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.15);
+    }
+
+    .scene-caption {
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 0.85rem;
+      padding: 8px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* ==================== 1. 手機來電模擬畫面 ==================== */
+    .phone-frame {
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto;
+      background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+      border-radius: 36px;
+      padding: 24px 20px 28px;
+      color: white;
+      border: 5px solid #475569;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      text-align: center;
+      position: relative;
+      animation: phoneRing 1.2s infinite ease-in-out;
+    }
+
+    @keyframes phoneRing {
+      0%, 100% { transform: rotate(0deg); }
+      15% { transform: rotate(-1.5deg); }
+      30% { transform: rotate(1.5deg); }
+      45% { transform: rotate(-1deg); }
+      60% { transform: rotate(1deg); }
+    }
+
+    .phone-notch {
+      width: 90px;
+      height: 16px;
+      background: #020617;
+      border-radius: 99px;
+      margin: 0 auto 18px;
+    }
+
+    .caller-avatar {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      margin: 0 auto 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2.6rem;
+      box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.25);
+    }
+
+    .caller-status {
+      font-size: 0.85rem;
+      color: #93c5fd;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    .caller-name {
+      font-size: 1.5rem;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .caller-note {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 8px 12px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      line-height: 1.45;
+    }
+
+    .phone-actions {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .call-btn-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .call-circle-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: none;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.6rem;
+      color: white;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .call-circle-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .btn-decline {
+      background: #ef4444;
+      box-shadow: 0 6px 16px rgba(239, 68, 68, 0.45);
+    }
+
+    .btn-accept {
+      background: #22c55e;
+      box-shadow: 0 6px 16px rgba(34, 197, 94, 0.45);
+      animation: pulseGreen 1.4s infinite;
+    }
+
+    @keyframes pulseGreen {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+      70% { box-shadow: 0 0 0 14px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    /* 劇情互動頁 */
+    .chapter-header {
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .chapter-tag {
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: bold;
+    }
+
+    .story-box {
+      background: #f8fafc;
+      padding: 20px;
+      border-radius: var(--border-radius);
+      line-height: 1.75;
+      font-size: 1.05rem;
+      margin-bottom: 18px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .chain-alert {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: #92400e;
+    }
+
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .choice-btn {
+      text-align: left;
+      background: white;
+      border: 2px solid #cbd5e1;
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      line-height: 1.5;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .feedback-box {
+      background: #f0f9ff;
+      border: 2px solid #bae6fd;
+      border-radius: var(--border-radius);
+      padding: 20px;
+      margin-top: 16px;
+      line-height: 1.65;
+    }
+
+    .reward-pill {
+      display: inline-block;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-weight: bold;
+      margin-top: 10px;
+      margin-right: 8px;
+      font-size: 0.9rem;
+    }
+
+    /* 生活費小管家 */
+    .budget-game {
+      background: #fffbeb;
+      border: 2px solid #fde68a;
+      padding: 18px;
+      border-radius: var(--border-radius);
+      margin-bottom: 18px;
+    }
+
+    .budget-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 10px 0;
+      gap: 12px;
+    }
+
+    .budget-row input[type="range"] {
+      flex: 1;
+    }
+
+    /* 彈窗 Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: white;
+      width: 100%;
+      max-width: 620px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #f1f5f9;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .close-btn {
+      background: #e2e8f0;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .bag-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .bag-item {
+      background: var(--bg-color);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .bag-item .icon {
+      font-size: 2rem;
+    }
+
+    .npc-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* 結局與個人化 SEL 報告指南頁 */
+    .ending-card {
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+      border: 2px solid #bfdbfe;
+      border-radius: 20px;
+      padding: 24px;
+      line-height: 1.7;
+    }
+
+    .trait-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .trait-tag {
+      background: var(--primary);
+      color: white;
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-weight: bold;
+    }
+
+    .report-section {
+      margin-top: 18px;
+      background: white;
+      padding: 18px;
+      border-radius: 14px;
+      border: 1px solid #dbeafe;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    .report-section h3 {
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.15rem;
+    }
+
+    .sel-bar-row {
+      margin-bottom: 12px;
+    }
+
+    .sel-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      font-weight: bold;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    .sel-bar-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .sel-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.6s ease;
+    }
+
+    .guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .guide-list li {
+      background: #f0fdf4;
+      border-left: 4px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: #1e293b;
+    }
+
+    .quote-footer {
+      margin-top: 20px;
+      padding: 16px;
+      background: #fef3c7;
+      border-radius: 12px;
+      font-weight: bold;
+      color: #92400e;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div id="game-container">
+  <!-- 頂部導覽列 -->
+  <div id="top-bar" class="hidden">
+    <div class="player-badge">
+      <span>🎒 新生：<span id="hud-name">玩家</span></span>
+      <span style="font-size:0.85rem; opacity:0.9;">(<span id="hud-bg">校內宿舍合住</span>)</span>
+      <span style="background:rgba(255,255,255,0.2); padding:2px 10px; border-radius:99px; font-size:0.85rem;">
+        進度：<span id="hud-progress">0</span> / 6 章
+      </span>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn btn-light" onclick="openBagModal()">🎒 情緒背包 (<span id="hud-bag-count">0</span>)</button>
+      <button class="btn btn-light" onclick="openNpcModal()">💬 NPC求助</button>
+      <button class="btn btn-light" onclick="openLogModal()">📜 任務紀錄</button>
+      <button class="btn btn-secondary" onclick="goToMap()">🗺️ 路線地圖</button>
+    </div>
+  </div>
+
+  <!-- 1. 首頁 -->
+  <div id="screen-home" class="screen active">
+    <div class="title-hero">
+      <div class="title-badge">SEL 社會情緒學習 × 校園冒險 RPG</div>
+      <h1>《大學新手村：我的生活我作主！》</h1>
+      <h2>離開新手保護區，解鎖屬於你的大學生活！</h2>
+      <div class="story-intro-box">
+        <p>收到大學錄取通知後，你正式踏入大學新手村。</p>
+        <p style="margin-top:8px;">無論你是<strong>校內宿舍合住</strong>、<strong>校外獨自租屋</strong>、<strong>與同學合租公寓</strong>、<strong>住親戚家</strong>，還是<strong>每天住家裡通勤上學</strong>，不同居住環境都會帶來截然不同的人際界線、情緒適應與生活開銷挑戰！</p>
+        <p style="margin-top:8px;"><strong>你不需要成為完美的大學生，只要在探索中找到適合自己的生活方式！</strong></p>
+      </div>
+      <button class="btn btn-primary" style="font-size:1.15rem; padding:14px 32px;" onclick="showScreen('screen-setup')">
+        🚀 開始新生報到
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. 角色設定頁 -->
+  <div id="screen-setup" class="screen">
+    <div class="setup-form">
+      <h2 style="color:var(--primary-dark); text-align:center;">🪪 建立你的新生學生證</h2>
+      <p style="text-align:center; color:var(--text-muted); font-size:0.95rem;">選擇不同的居住方式，將會體驗到專屬的大學生活情境！</p>
+
+      <div class="form-group">
+        <label for="input-name">你的名字 / 暱稱</label>
+        <input type="text" id="input-name" placeholder="例如：小宇、阿哲、芸芸..." value="小宇" />
+      </div>
+
+      <div class="form-group">
+        <label for="input-hometown">來自哪裡（家鄉背景）</label>
+        <select id="input-hometown">
+          <option value="離家跨縣市求學（搭車需要 2 小時以上）">離家跨縣市求學（搭車需要 2 小時以上）</option>
+          <option value="鄰近縣市（通勤或週末偶爾回家）">鄰近縣市（通勤或週末偶爾回家）</option>
+          <option value="同縣市就讀（熟悉家鄉環境）">同縣市就讀（熟悉家鄉環境）</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="input-dorm">目前居住方式（決定專屬劇情路線）</label>
+        <select id="input-dorm" onchange="updateRouteHint()">
+          <option value="dorm">校內宿舍合住（與室友同住，學習生活公約與人際溝通）</option>
+          <option value="rent">校外獨自租屋套房（高度自由，但要獨自面對房東與帳單）</option>
+          <option value="share">校外合租家庭式公寓（與同學分租，共同分擔水電與公共空間）</option>
+          <option value="relative">住親戚家（省房租受照顧，但寄人籬下處處客氣拘束）</option>
+          <option value="home">住家裡通勤上學（與父母同住，省錢但需協商門禁與自主空間）</option>
+        </select>
+      </div>
+
+      <div class="route-hint" id="route-hint-box">
+        🏠 <strong>校內宿舍合住路線：</strong>你將面對離鄉思鄉情緒、室友作息衝突與宿舍生活公約協商等挑戰！
+      </div>
+
+      <button class="btn btn-accent" style="font-size:1.1rem; padding:14px; justify-content:center; margin-top:8px;" onclick="startGame()">
+        🏫 領取學生證，進入校園路線地圖
+      </button>
+    </div>
+  </div>
+
+  <!-- 3. 校園路線地圖頁 -->
+  <div id="screen-map" class="screen">
+    <div class="map-header">
+      <div>
+        <h2 style="color:var(--primary-dark);">🗺️ 大學新手村探索路線圖</h2>
+        <p style="color:var(--text-muted); font-size:0.9rem;">
+          <span style="color:#2563eb; font-weight:bold;">🔵 亮起地標</span>：可探索任務 ｜
+          <span style="color:#16a34a; font-weight:bold;">🟢 綠色地標</span>：已完成 ｜
+          <span style="color:#475569; font-weight:bold;">⚫ 暗色地標</span>：尚未解鎖
+        </p>
+      </div>
+      <div id="ending-btn-wrap" style="display:none;">
+        <button class="btn btn-secondary" style="font-size:1rem; padding:10px 20px;" onclick="showEnding()">
+          🎓 查看專屬 SEL 成長分析報告與指南
+        </button>
+      </div>
+    </div>
+
+    <!-- 路線地圖畫布 -->
+    <div class="route-map-board" id="route-map-board">
+      <!-- 背景裝飾與路線 SVG -->
+      <svg class="route-svg-layer" viewBox="0 0 900 490" preserveAspectRatio="none">
+        <!-- 校園草地與湖泊裝飾 -->
+        <circle cx="80" cy="420" r="95" fill="rgba(134, 239, 172, 0.45)" />
+        <ellipse cx="800" cy="95" rx="110" ry="65" fill="rgba(125, 211, 252, 0.45)" />
+        <circle cx="450" cy="245" r="130" fill="rgba(254, 240, 138, 0.35)" />
+
+        <!-- 連接第1章到第6章的路線軌跡 -->
+        <path id="route-path-base"
+              d="M 140 110 C 260 60, 320 150, 440 125 C 570 100, 660 80, 750 175 C 810 245, 720 365, 590 365 C 460 365, 390 295, 290 355 C 210 400, 160 340, 145 270"
+              fill="none" stroke="#94a3b8" stroke-width="8" stroke-dasharray="14 10" stroke-linecap="round" />
+
+        <!-- 支援中心分支虛線 -->
+        <path d="M 440 125 Q 455 210 465 245"
+              fill="none" stroke="#f59e0b" stroke-width="4" stroke-dasharray="6 6" />
+      </svg>
+
+      <!-- 地標節點容器 -->
+      <div id="map-landmarks-layer"></div>
+    </div>
+  </div>
+
+  <!-- 4. 劇情互動頁 -->
+  <div id="screen-story" class="screen">
+    <div class="chapter-header">
+      <div class="chapter-tag" id="story-chapter-tag">第一章</div>
+      <h2 id="story-title" style="color:var(--primary-dark); margin-top:4px;">章節標題</h2>
+      <p id="story-goal" style="color:var(--text-muted); font-size:0.9rem; margin-top:4px;">任務目標</p>
+    </div>
+
+    <!-- 事件連鎖提示區 -->
+    <div id="story-chain-alert" class="chain-alert" style="display:none;"></div>
+
+    <!-- 深夜失眠視覺插畫區（特定夜間失眠劇情自動顯示） -->
+    <div id="insomnia-visual-box" class="scene-visual-box" style="display:none;">
+      <svg viewBox="0 0 800 220" width="100%" height="auto" style="display:block;">
+        <defs>
+          <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#090d16" />
+            <stop offset="100%" stop-color="#1e293b" />
+          </linearGradient>
+          <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(253, 224, 71, 0.35)" />
+            <stop offset="100%" stop-color="rgba(253, 224, 71, 0)" />
+          </radialGradient>
+          <radialGradient id="phoneLight" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(147, 197, 253, 0.45)" />
+            <stop offset="100%" stop-color="rgba(147, 197, 253, 0)" />
+          </radialGradient>
+        </defs>
+
+        <!-- 房間暗色背景 -->
+        <rect width="800" height="220" fill="#111827" />
+
+        <!-- 宿舍窗戶與夜空月亮 -->
+        <rect x="65" y="24" width="190" height="125" rx="8" fill="url(#nightSky)" stroke="#334155" stroke-width="5" />
+        <line x1="160" y1="24" x2="160" y2="149" stroke="#334155" stroke-width="4" />
+        <line x1="65" y1="86" x2="255" y2="86" stroke="#334155" stroke-width="4" />
+        <circle cx="115" cy="56" r="38" fill="url(#moonGlow)" />
+        <circle cx="115" cy="56" r="14" fill="#fef08a" />
+        <circle cx="215" cy="48" r="2" fill="#e2e8f0" />
+        <circle cx="230" cy="70" r="1.5" fill="#cbd5e1" />
+        <circle cx="195" cy="65" r="1.5" fill="#cbd5e1" />
+
+        <!-- 牆上時鐘顯示 01:30 -->
+        <rect x="315" y="34" width="96" height="38" rx="8" fill="#020617" stroke="#334155" stroke-width="2" />
+        <text x="363" y="59" fill="#f87171" font-family="monospace" font-size="18" font-weight="bold" text-anchor="middle">01:30 AM</text>
+
+        <!-- 書桌與微弱小夜燈 -->
+        <rect x="570" y="135" width="180" height="10" fill="#374151" />
+        <rect x="590" y="145" width="12" height="75" fill="#1f2937" />
+        <rect x="720" y="145" width="12" height="75" fill="#1f2937" />
+        <!-- 筆電微光 -->
+        <polygon points="625,135 675,135 685,105 635,105" fill="#38bdf8" opacity="0.35" />
+
+        <!-- 宿舍床鋪與失眠主角剪影 -->
+        <rect x="85" y="168" width="410" height="44" rx="6" fill="#1e293b" stroke="#334155" stroke-width="2" />
+        <!-- 枕頭 -->
+        <rect x="100" y="152" width="68" height="20" rx="8" fill="#475569" />
+        <!-- 棉被起伏 -->
+        <path d="M 155 168 Q 280 132 465 168 Z" fill="#334155" />
+        <!-- 睜著眼睛看著天花板／手機的主角 -->
+        <circle cx="142" cy="148" r="16" fill="#64748b" />
+        <circle cx="147" cy="145" r="2.2" fill="#f8fafc" />
+        <!-- 手機螢幕微光 -->
+        <circle cx="185" cy="132" r="35" fill="url(#phoneLight)" />
+        <rect x="176" y="122" width="14" height="22" rx="3" fill="#93c5fd" transform="rotate(-18 183 133)" />
+
+        <!-- 思緒漂浮泡泡 -->
+        <circle cx="215" cy="112" r="3" fill="#94a3b8" opacity="0.7" />
+        <circle cx="232" cy="98" r="5" fill="#94a3b8" opacity="0.75" />
+        <rect x="248" y="80" width="210" height="32" rx="16" fill="rgba(30, 41, 59, 0.9)" stroke="#475569" />
+        <text id="insomnia-thought-text" x="353" y="100" fill="#cbd5e1" font-size="12.5" text-anchor="middle">翻來覆去睡不著…大家現在都在做什麼呢？</text>
+      </svg>
+      <div class="scene-caption">
+        <span id="insomnia-caption-title">🌙 深夜場景：宿舍熄燈後的失眠時刻</span>
+        <span style="color:#93c5fd;">情緒覺察提示：睡不著的焦躁感</span>
+      </div>
+    </div>
+
+    <!-- 故事敘述區 -->
+    <div class="story-box" id="story-content"></div>
+
+    <!-- 第五章專屬小遊戲：生活費小管家 -->
+    <div id="budget-minigame" class="budget-game" style="display:none;">
+      <h3 style="color:#b45309; margin-bottom:6px;">💰 額外互動：生活費小管家（剩餘預算：8,000 元）</h3>
+      <p style="font-size:0.9rem; color:#78350f; margin-bottom:10px;">拖動滑桿分配你這個月剩下的 8,000 元生活費，確保總和不超過上限！</p>
+      <div class="budget-row">
+        <span>🍱 餐費：</span>
+        <input type="range" id="b-food" min="1000" max="6000" step="500" value="3500" oninput="updateBudget()">
+        <strong id="val-food">3,500 元</strong>
+      </div>
+      <div class="budget-row">
+        <span>🚌 交通與日用品：</span>
+        <input type="range" id="b-life" min="500" max="4000" step="500" value="1500" oninput="updateBudget()">
+        <strong id="val-life">1,500 元</strong>
+      </div>
+      <div class="budget-row">
+        <span>🎉 社交娛樂：</span>
+        <input type="range" id="b-fun" min="0" max="4000" step="500" value="1500" oninput="updateBudget()">
+        <strong id="val-fun">1,500 元</strong>
+      </div>
+      <div class="budget-row">
+        <span>🐷 緊急預備金：</span>
+        <input type="range" id="b-save" min="0" max="4000" step="500" value="1500" oninput="updateBudget()">
+        <strong id="val-save">1,500 元</strong>
+      </div>
+      <p id="budget-summary" style="margin-top:8px; font-weight:bold; color:#15803d;">✅ 目前總配置：8,000 / 8,000 元（完美收支平衡！）</p>
+    </div>
+
+    <!-- 選項區 -->
+    <div class="choices-list" id="story-choices"></div>
+
+    <!-- 選擇後的回饋區 -->
+    <div class="feedback-box" id="story-feedback" style="display:none;">
+      <h3 style="color:var(--primary-dark); margin-bottom:8px;">💡 情境回饋與 SEL 覺察</h3>
+      <p id="feedback-text"></p>
+      <div id="feedback-rewards" style="margin-top:10px;"></div>
+      <div style="margin-top:16px;">
+        <button class="btn btn-primary" onclick="goToMap()">🗺️ 返回校園路線地圖</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 結局與個人化 SEL 報告指南頁 -->
+  <div id="screen-ending" class="screen">
+    <div class="ending-card">
+      <div class="title-badge">🎉 新手村通關！專屬 SEL 社會情緒學習報告指南</div>
+      <h2 id="ending-header" style="color:var(--primary-dark); font-size:1.6rem;">我的大學生活成長紀錄</h2>
+      <p style="margin-top:8px; color:var(--text-muted);">親愛的 <strong id="end-name"></strong>（<span id="end-bg"></span>），這是系統根據你在六大章節中的真實選擇與情緒歷程，為你分析的專屬報告：</p>
+
+      <!-- 成長特質稱號 -->
+      <h3 style="margin-top:18px; color:var(--primary-dark);">✨ 你的專屬成長特質稱號：</h3>
+      <div class="trait-tags" id="ending-traits"></div>
+      <div id="ending-description" style="margin-top:10px; background:white; padding:16px; border-radius:12px; border:1px solid #e2e8f0;"></div>
+
+      <!-- SEL 五大核心能力指標分析 -->
+      <div class="report-section">
+        <h3>📊 你的 SEL 五大核心能力分析與鼓勵</h3>
+        <p id="sel-analysis-intro" style="font-size:0.95rem; color:var(--text-muted); margin-bottom:14px;"></p>
+        <div id="sel-bars-container"></div>
+        <div id="sel-encouragement-box" style="margin-top:14px; background:#eff6ff; padding:14px; border-radius:10px; color:#1e3a8a; font-size:0.95rem; line-height:1.65;"></div>
+      </div>
+
+      <!-- 居住背景與情緒背包分析 -->
+      <div class="report-section">
+        <h3>🏡 居住適應與情緒背包解讀</h3>
+        <div id="living-and-bag-analysis" style="font-size:0.95rem; line-height:1.65; color:var(--text-main);"></div>
+        <h4 style="margin-top:12px; font-size:0.95rem; color:var(--primary-dark);">🎒 收集到的情緒與成長道具：</h4>
+        <div id="ending-items" style="margin-top:6px; display:flex; flex-wrap:wrap; gap:8px;"></div>
+      </div>
+
+      <!-- 專屬大一新生活行動指南 -->
+      <div class="report-section">
+        <h3>🧭 給你的大學新生活行動指南（專屬 3 個小建議）</h3>
+        <p style="font-size:0.9rem; color:var(--text-muted);">根據你的選擇習慣，接下來在真實的大學生活中，你可以試試看這三個小行動：</p>
+        <ul class="guide-list" id="personal-action-guide"></ul>
+      </div>
+
+      <div class="quote-footer">
+        「大學生活沒有攻略大全，你不需要一次就學會所有事情，只要願意探索、嘗試與調整，就能慢慢找到屬於自己的生活方式。」
+      </div>
+
+      <div style="margin-top:20px; display:flex; gap:12px; flex-wrap:wrap;">
+        <button class="btn btn-accent" onclick="copyReportToClipboard()">📋 一鍵複製我的 SEL 成長報告</button>
+        <button class="btn btn-primary" onclick="location.reload()">🔄 重新體驗不同居住路線</button>
+        <button class="btn btn-outline" onclick="goToMap()">🗺️ 回到校園路線地圖</button>
+      </div>
+      <p id="copy-toast" style="display:none; color:#15803d; font-weight:bold; margin-top:8px; font-size:0.9rem;">✅ 報告文字已複製到剪貼簿！可以直接貼到學習單或筆記中囉！</p>
+    </div>
+  </div>
+</div>
+
+<!-- 彈窗：情緒背包 -->
+<div id="modal-bag" class="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>🎒 情緒背包與成長道具</h3>
+      <button class="close-btn" onclick="closeModal('modal-bag')">✕</button>
+    </div>
+    <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:12px;">
+      情緒沒有好壞之分，每一種感受都是認識自己的線索。點擊道具可進行自我對話與整理！
+    </p>
+    <div id="bag-interactive-msg" style="display:none; background:#eff6ff; padding:12px; border-radius:10px; margin-bottom:12px; color:#1e40af; font-size:0.95rem;"></div>
+    <div class="bag-grid" id="bag-grid"></div>
+  </div>
+</div>
+
+<!-- 彈窗：NPC 求助系統 -->
+<div id="modal-npc" class="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>💬 校園支援與 NPC 求助系統</h3>
+      <button class="close-btn" onclick="closeModal('modal-npc')">✕</button>
+    </div>
+    <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:12px;">
+      獨立不是什麼事都自己扛，而是懂得在需要時運用資源。點擊 NPC 聽聽他們的建議：
+    </p>
+    <div id="npc-reply-box" style="display:none; background:#f0fdf4; border:1px solid #86efac; padding:14px; border-radius:12px; margin-bottom:14px; color:#166534;"></div>
+    <div id="npc-list"></div>
+  </div>
+</div>
+
+<!-- 彈窗：任務紀錄 -->
+<div id="modal-log" class="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>📜 大學生活任務與選擇紀錄</h3>
+      <button class="close-btn" onclick="closeModal('modal-log')">✕</button>
+    </div>
+    <div id="log-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+  </div>
+</div>
+
+<!-- 彈窗：隨機事件（支援擬真手機來電畫面＋一般文字事件） -->
+<div id="modal-random" class="modal-overlay">
+  <div class="modal-card" id="random-modal-card">
+    <!-- 一般隨機事件容器 -->
+    <div id="random-standard-view">
+      <div class="modal-header">
+        <h3>🎲 校園突發隨機事件！</h3>
+      </div>
+      <p id="random-event-desc" style="font-size:1.05rem; line-height:1.6; margin-bottom:16px;"></p>
+      <div id="random-event-choices" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </div>
+
+    <!-- 手機來電畫面容器 -->
+    <div id="random-phone-view" style="display:none; padding:6px 0;">
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="caller-status">📱 LINE 視訊來電中…</div>
+        <div class="caller-avatar" id="phone-caller-avatar">🏡</div>
+        <div class="caller-name" id="phone-caller-name">媽媽（家裡）</div>
+        <div class="caller-note" id="phone-caller-note">「在宿舍還習慣嗎？晚餐有沒有好好吃？」</div>
+        <div class="phone-actions" id="phone-call-buttons"></div>
+      </div>
+    </div>
+
+    <!-- 選擇後的回饋區 -->
+    <div id="random-event-result" style="display:none; background:#fefce8; padding:14px; border-radius:12px; margin-top:14px;">
+      <p id="random-result-text" style="margin-bottom:12px; line-height:1.55;"></p>
+      <button class="btn btn-primary" onclick="closeModal('modal-random')">繼續探索校園</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 遊戲狀態管理
+  const gameState = {
+    playerName: "小宇",
+    hometown: "",
+    dormType: "dorm", // "dorm" | "rent" | "share" | "relative" | "home"
+    dormLabel: "",
+    completedChapters: [],
+    choicesHistory: [],
+    flags: {
+      ch2Positive: false,
+      ch2Negative: false,
+      askedHelpCount: 0
+    },
+    stats: {
+      independent: 0,
+      communicator: 0,
+      emotion: 0,
+      helpSeeker: 0
+    },
+    selScores: {
+      selfAwareness: 1,
+      selfManagement: 1,
+      socialAwareness: 1,
+      relationship: 1,
+      decisionMaking: 1
+    },
+    bag: []
+  };
+
+  const ITEM_DB = {
+    raindrop: { id: "raindrop", type: "emotion_signal", icon: "💧", name: "思鄉與孤單雨滴", desc: "代表離家、獨處或寄居時的敏感感受，提醒自己這份情緒很自然。", actionText: "你接納了內心的微妙情緒，給自己一個溫暖的深呼吸。" },
+    heart: { id: "heart", type: "resource", icon: "❤️", name: "連結愛心", desc: "代表人際支持與陪伴，來自家人、親友、室友或新朋友的溫暖。", actionText: "你傳了訊息關心在意的人，感受到被支持的安心感！" },
+    compass: { id: "compass", type: "skill", icon: "🧭", name: "新生活指南針", desc: "代表自我認識與方向感，幫助你在迷惘時校準步調。", actionText: "你重新檢視了自己的大學目標，心情變得踏實許多！" },
+    cloud: { id: "cloud", type: "emotion_signal", icon: "☁️", name: "壓力烏雲", desc: "代表累積的壓力與焦慮，提醒你該適時喘口氣或找人聊聊。", actionText: "你提醒自己：烏雲總會散去，遇到困難不用一個人硬撐。" },
+    headset: { id: "headset", type: "skill", icon: "🎧", name: "溝通耳機", desc: "代表傾聽與尊重差異，學會溫和而堅定地表達需求與界線。", actionText: "戴上溝通耳機，你提醒自己先理解對方立場，再表達自己的需求。" },
+    contract: { id: "contract", type: "skill", icon: "📑", name: "權益契約書", desc: "代表獨立面對社會規則、保護自身權益與分帳明算帳的理性。", actionText: "你學會了保留證據與白紙黑字溝通，不再害怕大人世界的交涉！" },
+    shield: { id: "shield", type: "resource", icon: "🛡️", name: "情緒盾牌", desc: "代表面對挫折與人情壓力時的自我調節能力。", actionText: "你啟動了情緒盾牌，不被一時的焦慮或拘束擊倒！" },
+    hourglass: { id: "hourglass", type: "skill", icon: "⏳", name: "時間管理沙漏", desc: "代表自主學習與優先順序規劃的能力。", actionText: "你翻轉了沙漏，把大任務拆解成今天就能完成的小步驟。" },
+    sun: { id: "sun", type: "resource", icon: "☀️", name: "成就太陽", desc: "代表克服挑戰後的快樂與自信。", actionText: "回想自己解決問題的過程，心裡充滿了溫暖的成就感！" },
+    badge: { id: "badge", type: "skill", icon: "🏅", name: "團隊合作徽章", desc: "代表在分組衝突中學會協調與共同承擔責任。", actionText: "你體會到團隊合作不是一個人做完，而是讓每個人都能發揮。" },
+    wallet: { id: "wallet", type: "skill", icon: "👛", name: "理財小錢包", desc: "代表對消費負責、明算帳與坦誠溝通需求的能力。", actionText: "你打開記帳本，清楚掌握每一筆花費與人情往來的分寸。" },
+    explorer: { id: "explorer", type: "resource", icon: "🎓", name: "大學生活探索者稱號", desc: "象徵你已找到屬於自己的大學節奏！", actionText: "恭喜從新手村畢業！未來的每一天都由你自己定義。" }
+  };
+
+  function updateRouteHint() {
+    const val = document.getElementById("input-dorm").value;
+    const box = document.getElementById("route-hint-box");
+    const hints = {
+      dorm: `🏠 <strong>校內宿舍合住路線：</strong>你將面對離鄉思鄉情緒、室友作息衝突與宿舍生活公約協商等挑戰！`,
+      rent: `🔑 <strong>校外獨居路線：</strong>擁有 100% 自由的同時，你將面對獨處孤單感、熱水器壞掉與房東交涉，以及一度電 6 元的帳單震撼！`,
+      share: `🛋️ <strong>校外合租路線：</strong>與同學分租家庭式公寓，看似像朋友同居，卻要面對公共空間清潔、高額冷氣電費平分與合租拆帳的考驗！`,
+      relative: `🍵 <strong>住親戚家路線：</strong>省下房租卻處處客氣拘束，你將學習如何在「寄人籬下」的禮貌與自我生活空間之間找到平衡！`,
+      home: `🚌 <strong>住家裡通勤路線：</strong>你將面對「心理還沒斷奶」的家庭管束、門禁協商，以及如何在通勤限制下建立大學社交圈！`
+    };
+    box.innerHTML = hints[val] || hints.dorm;
+  }
+
+  // ==================== 3. 路線地圖地標座標與設定 ====================
+  function getMapLocations() {
+    const type = gameState.dormType;
+    const loc1Map = {
+      dorm: "宿舍區（新生報到）",
+      rent: "校外租屋小窩",
+      share: "合租公寓客廳",
+      relative: "親戚家客房",
+      home: "家的連線站"
+    };
+    const loc2Map = {
+      dorm: "宿舍交誼區",
+      rent: "租屋處房東交涉",
+      share: "合租帳單會議",
+      relative: "親戚家餐桌",
+      home: "家裡客廳協商"
+    };
+    const loc5Map = {
+      dorm: "學生餐廳 & 連線站",
+      rent: "租屋電表 & 學餐",
+      share: "賣場採買 & 記帳本",
+      relative: "伴手禮店 & 連線站",
+      home: "通勤日常 & 連線站"
+    };
+
+    return [
+      { id: "loc1", chapter: 1, x: "16%", y: "22%", icon: "🏠", name: loc1Map[type], desc: "第1站：大一第一天" },
+      { id: "loc2", chapter: 2, x: "49%", y: "25%", icon: "🔑", name: loc2Map[type], desc: "第2站：生活界線" },
+      { id: "loc3", chapter: 3, x: "82%", y: "36%", icon: "🏫", name: "教學大樓", desc: "第3站：課業生存戰" },
+      { id: "loc4", chapter: 4, x: "66%", y: "74%", icon: "🗣️", name: "團隊討論室", desc: "第4站：分組大考驗" },
+      { id: "loc5", chapter: 5, x: "33%", y: "74%", icon: "🍱", name: loc5Map[type], desc: "第5站：月底生存戰" },
+      { id: "loc6", chapter: 6, x: "16%", y: "56%", icon: "⛲", name: "校園廣場", desc: "第6站：新手畢業" },
+      { id: "service", chapter: 0, x: "51%", y: "50%", icon: "🏥", name: "學生服務中心", desc: "隨時可造訪支援" }
+    ];
+  }
+
+  // 取得對應居住背景的章節劇本（含深夜失眠畫面設定 insomniaScene）
+  function getChapterData(chapterId) {
+    const type = gameState.dormType;
+
+    // ==================== 第一章 ====================
+    if (chapterId === 1) {
+      if (type === "home") {
+        return {
+          tag: "第一章｜通勤族路線：心理獨立與落差調適",
+          title: "新手登入！通勤族的「偽大學」開學日",
+          goal: "任務目標：調適與住宿生不同的生活節奏，建立對大學生活的歸屬感（SEL：自我覺察、自我管理）",
+          story: (name) => `開學第一天，看著住宿生同學興奮地討論晚上要去宿舍交誼廳夜聊，住在家裡的 ${name} 卻得在傍晚六點趕公車／火車回家。回到家後，媽媽已經煮好晚餐，卻像高中時一樣不停追問：「今天認識幾個朋友？有沒有抄筆記？」，讓你突然有種「我好像根本沒上大學、一點都不自由」的失落感……`,
+          choices: [
+            { label: "A. 敷衍回答「還好啦」就躲回房間滑手機，羨慕住宿生的自由。", feedback: "滑手機暫時隔絕了家人的關心，但心裡還是悶悶的。你覺察到自己渴望「被當成大人看待」的需求。", items: ["raindrop", "compass"], stat: "emotion", sel: ["selfAwareness"] },
+            { label: "B. 耐著性子跟媽媽分享大學課表的特別之處，感謝她的準備。", feedback: "媽媽聽完開心地笑了，其實她只是還不習慣孩子長大。透過分享，你溫和地讓家人看見你的成長。", items: ["heart", "compass"], stat: "communicator", sel: ["socialAwareness", "relationship"] },
+            { label: "C. 忍不住抱怨「我都大學了不要一直管我」，結果晚餐氣氛變得很僵。", feedback: "你表達了對自主空間的渴望，但急躁的語氣讓家人感到受傷。你意識到「爭取自由」需要更成熟的溝通方式。", items: ["cloud", "compass"], stat: "independent", sel: ["selfAwareness"] },
+            { label: "D. 主動傳訊息約今天分組認識的同學明天中午一起吃學餐，建立校園連結。", feedback: "即使不住宿舍，你依然主動為自己創造了大學社交圈！你發現自由與歸屬感是可以自己爭取的。", items: ["heart", "sun"], stat: "communicator", sel: ["relationship", "decisionMaking"] }
+          ]
+        };
+      } else if (type === "rent") {
+        return {
+          tag: "第一章｜校外獨居路線：高度自由背後的孤獨感",
+          title: "新手登入！一個人的套房，安靜到有點可怕",
+          goal: "任務目標：適應獨自居住的環境，安撫孤單情緒並建立安全感（SEL：自我覺察、自我管理）",
+          insomniaScene: {
+            caption: "🌙 深夜場景：校外套房第一晚的失眠時刻",
+            thought: "房間好安靜…忘記買衛生紙也沒人可以問，有點孤單…"
+          },
+          story: (name) => `搬進校外五坪大的獨立套房，沒有門禁、沒有室友干擾，${name} 一開始覺得簡直是天堂！但到了深夜凌晨一點半，整條走廊安靜無聲，你躺在床上翻來覆去睡不著，突然發現連忘記買衛生紙、不會用洗衣機都沒人可以問，看著窗外陌生的街燈，一股強烈的孤單感突然襲來……`,
+          choices: [
+            { label: "A. 開著電視或影片聲音睡覺，假裝房間裡很熱鬧。", feedback: "背景音暫時緩解了安靜帶來的焦慮，你學會了辨認「自由伴隨的孤獨感」，這是每位獨居大人的必經之路。", items: ["raindrop", "compass"], stat: "emotion", sel: ["selfAwareness"] },
+            { label: "B. 打電話給家人或高中好友，坦白說自己第一天一個人住有點不習慣。", feedback: "說出口後心裡踏實了許多！原來承認自己會害怕並不會減損你的獨立，反而帶來溫暖的支持。", items: ["raindrop", "heart", "compass"], stat: "emotion", sel: ["selfAwareness", "relationship"] },
+            { label: "C. 動手把書桌與床鋪佈置成自己喜歡的樣子，建立小窩的歸屬感。", feedback: "當房間充滿你熟悉的氣味與擺設時，焦慮感慢慢消散了。你親手為自己打造了第一個安全基地！", items: ["compass", "sun"], stat: "independent", sel: ["selfManagement", "decisionMaking"] },
+            { label: "D. 在系上新生群組詢問有沒有住附近的同學，約明天一起走去學校。", feedback: "沒想到真的有兩位同學就住在隔壁巷子！你們約好明天一起上學，獨居生活瞬間不再孤單。", items: ["heart", "compass"], stat: "communicator", sel: ["relationship", "decisionMaking"] }
+          ]
+        };
+      } else if (type === "share") {
+        return {
+          tag: "第一章｜校外合租路線：共有空間的磨合序曲",
+          title: "新手登入！三房兩廳的合租初體驗",
+          goal: "任務目標：適應與合租室友共享客廳、廚房與衛浴的生活模式（SEL：社會覺察、人際關係技巧）",
+          story: (name) => `為了省房租又有客廳，${name} 和系上剛認識的同學一起在學校附近合租了一間家庭式公寓。搬家第一天，大家開心地訂了披薩慶祝，但吃完後，紙盒與飲料杯就留在客廳桌上沒人收，浴室排水孔也卡了頭髮，你突然意識到：「合租不像住家裡有人幫忙整理，也不像宿舍有管理員……」`,
+          choices: [
+            { label: "A. 默默自己把客廳垃圾收掉、順便刷了浴室，當作交朋友。", feedback: "你展現了體貼與勤快，但心裡也隱約擔心「以後會不會都變成我在做家事？」", items: ["heart", "compass"], stat: "emotion", sel: ["socialAwareness"] },
+            { label: "B. 裝作沒看到，直接回自己房間關上門休息。", feedback: "你保護了自己的休息時間，但公共空間的髒亂依然存在，問題只是暫時被擱置了。", items: ["raindrop", "compass"], stat: "independent", sel: ["selfManagement"] },
+            { label: "C. 趁大家還在客廳聊天時，笑著提議：「我們來抽籤決定這週誰倒垃圾吧！」", feedback: "用輕鬆遊戲化的方式開啟話題，室友們都很爽快地答應了！合租生活有了美好的開始。", items: ["headset", "sun"], stat: "communicator", sel: ["relationship", "decisionMaking"] },
+            { label: "D. 傳訊息給家人分享自己成功合租安頓好的照片，聊聊外宿的新鮮感。", feedback: "跟家人報平安讓你感到安心，也更有能量面對接下來的新生活挑戰。", items: ["heart", "compass"], stat: "emotion", sel: ["selfAwareness", "relationship"] }
+          ]
+        };
+      } else if (type === "relative") {
+        return {
+          tag: "第一章｜住親戚家路線：寄人籬下的禮貌與拘束",
+          title: "新手登入！阿姨家的客廳，我該坐哪裡？",
+          goal: "任務目標：調適寄居在親戚家的拘束感，建立心理安全感（SEL：自我覺察、社會覺察）",
+          story: (name) => `因為大學剛好在阿姨家附近，父母決定讓 ${name} 借住阿姨家的空房間。阿姨一家人非常熱情，一直說「把這裡當自己家就好！」，但晚上洗完澡出來，看到表弟妹正在客廳看電視，你連想去廚房倒杯水、開冰箱拿水果都覺得好不自在，整晚只能縮在房間裡滑手機……`,
+          choices: [
+            { label: "A. 繼續待在房間裡，忍到口渴也不敢隨便走出去，怕打擾到大家。", feedback: "你非常懂事且顧慮他人感受，但過度的拘束讓自己像個「隱形房客」，心裡累積了不少壓力。", items: ["raindrop", "shield"], stat: "emotion", sel: ["selfAwareness", "socialAwareness"] },
+            { label: "B. 鼓起勇氣走出去跟阿姨打招呼，順便問「請問水壺放哪裡？我可以自己裝嗎？」", feedback: "阿姨笑著指給你看，還切了水果請你吃！原來主動問清楚規則，反而能消除彼此的客套與尷尬。", items: ["heart", "compass"], stat: "communicator", sel: ["relationship", "decisionMaking"] },
+            { label: "C. 傳訊息給媽媽傾訴「住阿姨家有點不習慣，好想家」，整理一下情緒。", feedback: "媽媽安慰你剛開始都會這樣，慢慢熟悉就好。承認自己的不自在，讓你的心情放鬆了許多。", items: ["raindrop", "heart"], stat: "emotion", sel: ["selfAwareness", "selfManagement"] },
+            { label: "D. 整理好自己的書桌，並主動幫忙把客廳的茶杯拿去廚房洗。", feedback: "用小小的貼心行動融入這個家，你發現自己也能成為受歡迎的好房客！", items: ["compass", "sun"], stat: "independent", sel: ["socialAwareness", "relationship"] }
+          ]
+        };
+      } else {
+        // 校內宿舍合住（加入深夜宿舍失眠畫面）
+        return {
+          tag: "第一章｜校內宿舍合住路線：離鄉背井與情緒適應",
+          title: "新手登入！離開家的第一天",
+          goal: "任務目標：完成宿舍入住，並找到適合自己的情緒調適方式（SEL：自我覺察、自我管理、社會覺察）",
+          insomniaScene: {
+            caption: "🌙 深夜場景：宿舍熄燈後，躺在床上翻來覆去睡不著",
+            thought: "大家好像都睡著了…看著家人的訊息，心裡突然好想家…"
+          },
+          story: (name) => `第一天搬進大學宿舍，白天忙著整理行李、採買日用品，父母臨走前千叮嚀萬交代。到了深夜熄燈後，寢室突然安靜下來，陌生的床墊與天花板讓 ${name} 翻來覆去怎麼也睡不著。看著手機螢幕裡家人傳來的「到宿舍了嗎？記得吃飯」訊息，心裡突然湧上一陣強烈的失落與想家……`,
+          choices: [
+            { label: "A. 打電話給家人，跟他們分享今天整理宿舍的趣事與心情。", feedback: "聽見家人的聲音後，你的思鄉情緒得到了安放。主動分享不僅讓父母放心，也讓你意識到「想家並不可恥，而是情感連結的證明」。", items: ["raindrop", "heart", "compass"], stat: "emotion", sel: ["selfAwareness", "relationship"] },
+            { label: "B. 一個人躲在被窩裡滑手機、看影片轉移注意力，直到累到睡著。", feedback: "滑手機暫時分散了注意力，雖然稍微不那麼難過，但心裡還是有點空空的。你學會了辨認「孤單感」，這也是自我覺察的第一步。", items: ["raindrop", "compass"], stat: "independent", sel: ["selfAwareness", "selfManagement"] },
+            { label: "C. 隔天一早深吸一口氣，主動拿零食邀請室友聊天，認識彼此。", feedback: "沒想到室友其實第一晚也緊張到睡不好，只是不知道怎麼開話題！你們聊起了各自的家鄉，宿舍的氣氛瞬間溫暖了起來。", items: ["heart", "compass"], stat: "communicator", sel: ["socialAwareness", "relationship"] },
+            { label: "D. 趁著睡不著寫下明天想去探索的校園清單，隔天一早去超商與學餐走走。", feedback: "把對未知的不安轉化為探索行動，你慢慢熟悉了新環境的輪廓，對新生活多了一份掌控感！", items: ["compass"], stat: "independent", sel: ["selfManagement", "decisionMaking"] }
+          ]
+        };
+      }
+    }
+
+    // ==================== 第二章 ====================
+    if (chapterId === 2) {
+      if (type === "home") {
+        return {
+          tag: "第二章｜通勤族路線：家庭界線與自主協商",
+          title: "門禁與宵禁！晚上十點的奪命連環扣",
+          goal: "任務目標：與家人溝通大學生作息與安全界線，爭取合理的自主空間（SEL：社會覺察、人際關係技巧）",
+          story: (name) => `開學兩週後，系上舉辦迎新夜烤，難得跟同組同學越聊越投機。但才晚上九點半，爸爸就打電話問「怎麼還不回家？」。同組的住宿生正準備去續攤吃宵夜，你看著手機裡的未接來電，感受到「住家裡不如住外面自由」的無奈……`,
+          choices: [
+            { label: "A. 默默提前離席趕末班車，心裡覺得很委屈、怕跟同學變疏遠。", feedback: "你遵守了家裡的規矩，但心裡累積了不少委屈。把需求藏在心裡，會讓家人以為你完全接受高中時期的管教方式。", items: ["cloud", "headset"], stat: "emotion", flag: "ch2Negative", sel: ["selfManagement"] },
+            { label: "B. 直接把手機開靜音不接電話，玩到半夜才回家，結果跟父母大吵一架。", feedback: "你享受了一晚的自由，但失聯讓父母整晚擔心到睡不著，隔天家裡氣氛降到冰點。自由需要建立在信任之上。", items: ["cloud", "headset"], stat: "independent", flag: "ch2Negative", sel: ["selfAwareness"] },
+            { label: "C. 隔天找個輕鬆的飯後時間，主動跟父母討論「大學生彈性門禁與報備機制」。", feedback: "你提出「晚歸會主動傳定位與搭車資訊」，父母感受到你的成熟與負責，終於同意放寬門禁時間！", items: ["headset", "heart"], stat: "communicator", flag: "ch2Positive", sel: ["socialAwareness", "relationship", "decisionMaking"] },
+            { label: "D. 坦白告訴同學自己住家裡需要趕車，並主動提議改約明天中午一起吃飯。", feedback: "同學們不但沒有排擠你，反而貼心地配合你的時間調整聚會！你學會了不勉強自己也能維繫友誼。", items: ["headset", "sun"], stat: "communicator", flag: "ch2Positive", sel: ["relationship", "decisionMaking"] }
+          ]
+        };
+      } else if (type === "rent") {
+        return {
+          tag: "第二章｜校外獨居路線：獨自面對房東與社會交涉",
+          title: "熱水器壞了！房東已讀不回怎麼辦？",
+          goal: "任務目標：學習冷靜處理租屋突發狀況，運用契約與校園資源維權（SEL：自我管理、負責任的決策）",
+          story: (name) => `寒流來襲的晚上，你洗澡洗到一半突然變成冰水！傳 LINE 給房東報修，房東卻已讀不回；隔天打電話過去，房東甚至推託說「是你自己操作不當，叫修要你自己出錢」。第一次沒有父母在身邊、獨自面對大人世界的交涉，讓你又氣又緊張……`,
+          choices: [
+            { label: "A. 不敢跟房東爭辯，自己花兩千元請水電師傅來修，自認倒楣。", feedback: "問題雖然解決了，但荷包大失血，心裡也很委屈。你意識到獨自生活時，過度退讓容易讓自身權益受損。", items: ["cloud", "contract"], stat: "emotion", flag: "ch2Negative", sel: ["selfManagement"] },
+            { label: "B. 在電話裡跟房東情緒化大吵，威脅說不修好就要直接搬走。", feedback: "房東被激怒後直接掛電話，雙方陷入僵局，熱水器依然沒修好。情緒化的硬碰硬在租屋交涉中往往難以解決問題。", items: ["cloud", "contract"], stat: "independent", flag: "ch2Negative", sel: ["selfAwareness"] },
+            { label: "C. 拍照錄影存證，冷靜翻出租賃合約「修繕責任」條款，條理清晰地傳訊溝通。", feedback: "面對白紙黑字的合約與冷靜的態度，房東態度軟化並立刻派師傅來免費修繕！你成功完成了大人世界的第一場理性交涉。", items: ["contract", "sun"], stat: "independent", flag: "ch2Positive", sel: ["selfManagement", "decisionMaking"] },
+            { label: "D. 聯繫學校「校外住宿服務組（賃居中心）」教官與專員，請他們協助協調。", feedback: "學校賃居中心專員陪你一起檢視合約並致電房東提醒法規，問題隔天就順利解決！原來校外租屋也有學校當靠山。", items: ["contract", "heart"], stat: "helpSeeker", flag: "ch2Positive", sel: ["relationship", "decisionMaking"] }
+          ]
+        };
+      } else if (type === "share") {
+        return {
+          tag: "第二章｜校外合租路線：金錢與生活習慣的公平性",
+          title: "合租大考驗！冷氣吹整天，電費卻要大家平分？",
+          goal: "任務目標：在朋友交情與公平原則之間，建立合租公寓的計費與生活公約（SEL：人際關係技巧、負責任的決策）",
+          story: (name) => `第一期台電帳單寄來了，金額高達 4,800 元！你平時幾乎都在圖書館吹冷氣，回房間也只開電風扇；但隔壁室友 A 每天下午沒課就在房間吹 22 度冷氣打遊戲，現在 A 卻在群組說：「大家都是室友，電費直接平分吧！」你覺得很不公平，但又怕傷了同學和氣……`,
+          choices: [
+            { label: "A. 為了維持表面和平，默默匯出平分的金額，心裡卻越想越不平衡。", feedback: "你保住了當下的和氣，但每次聽到室友開冷氣心裡就冒火。在合租關係中，金錢模糊往往是友誼裂痕的開始。", items: ["cloud", "contract"], stat: "emotion", flag: "ch2Negative", sel: ["socialAwareness"] },
+            { label: "B. 直接在群組嗆聲：「我都沒吹冷氣憑什麼幫你出錢？你自己付！」", feedback: "室友 A 覺得被公開指責很沒面子，兩人當場吵了起來，公寓氣氛瞬間降到冰點。", items: ["cloud", "contract"], stat: "independent", flag: "ch2Negative", sel: ["selfAwareness"] },
+            { label: "C. 提議大家一起看各房獨立電表（或討論加裝分電表／依使用習慣調整比例）。", feedback: "你用客觀數據代替指責，室友 A 也承認自己吹比較多，同意多負擔差額並去五金行買了分電表！明算帳反而讓合租走得更長久。", items: ["contract", "headset"], stat: "communicator", flag: "ch2Positive", sel: ["relationship", "decisionMaking"] },
+            { label: "D. 請教校外賃居專員或有合租經驗的學長姐，參考常見的「合租分帳公約範本」。", feedback: "參考學長姐的經驗後，你們訂出了清晰的冷氣與公共電費計算規則，大家心服口服！", items: ["contract", "sun"], stat: "helpSeeker", flag: "ch2Positive", sel: ["socialAwareness", "decisionMaking"] }
+          ]
+        };
+      } else if (type === "relative") {
+        return {
+          tag: "第二章｜住親戚家路線：感謝與自我空間的平衡",
+          title: "住親戚家的兩難：想跟同學做報告卻不敢帶回家",
+          goal: "任務目標：在尊重親戚家庭作息的前提下，學習溫和表達自己的學習與社交需求（SEL：社會覺察、人際關係技巧）",
+          story: (name) => `期中報告週到了，組員提議去你住的地方討論，因為離學校最近。但你想到那是阿姨家，晚上表弟要寫功課、姨丈要看電視，你怕帶同學回去會打擾他們；同時阿姨每天晚上七點準時開飯，讓你連跟同學在外面吃晚餐討論都覺得不好意思拒絕……`,
+          choices: [
+            { label: "A. 什麼都不敢說，每天準時趕回阿姨家吃飯，半夜再自己熬夜趕報告。", feedback: "你非常體貼阿姨的心意，但因為不敢溝通需求，讓自己的課業與社交變得綁手綁腳。", items: ["cloud", "shield"], stat: "emotion", flag: "ch2Negative", sel: ["socialAwareness"] },
+            { label: "B. 沒事先詢問就直接帶同學回阿姨家客廳討論，結果姨丈臉色不太好看。", feedback: "你把親戚家當成自己家，卻忽略了長輩對家庭隱私與安靜的重視，事後氣氛有點尷尬。", items: ["cloud", "headset"], stat: "independent", flag: "ch2Negative", sel: ["selfAwareness"] },
+            { label: "C. 提前一天禮貌詢問阿姨意見，並主動提議「我們去學校討論室，晚飯前我會傳訊跟您說不回來吃」。", feedback: "阿姨非常讚賞你的貼心與事前報備！既維持了良好的親戚關係，你也順利跟同學完成了報告討論。", items: ["headset", "heart"], stat: "communicator", flag: "ch2Positive", sel: ["socialAwareness", "relationship", "decisionMaking"] },
+            { label: "D. 跟媽媽聊聊住親戚家的溝通分寸，請媽媽幫忙轉達你的感謝與大學生作息。", feedback: "透過媽媽的橋樑，阿姨更理解大學生的忙碌，還笑著說「有報告儘管去忙，不用天天趕回來吃飯沒關係！」", items: ["heart", "sun"], stat: "helpSeeker", flag: "ch2Positive", sel: ["relationship"] }
+          ]
+        };
+      } else {
+        // 校內宿舍合住（加入深夜失眠畫面）
+        return {
+          tag: "第二章｜校內宿舍合住路線：人際關係與生活界線",
+          title: "宿舍大作戰！室友不是隊友嗎？",
+          goal: "任務目標：與室友協調生活習慣，建立共同的住宿規則（SEL：社會覺察、人際關係技巧）",
+          insomniaScene: {
+            caption: "🌙 深夜場景：凌晨 01:30 室友還在開麥打遊戲，明天早八要起床",
+            thought: "明天早八必修…鍵盤聲跟笑聲一直傳過來，根本睡不著…"
+          },
+          story: (name) => `開學兩週後，蜜月期結束了。你發現室友的生活習慣與你截然不同：有人習慣半夜還在開麥克風打遊戲、有人沒問過就借用你的衛生紙、垃圾桶滿了也沒人倒。明天早上八點還有必修課，現在已經凌晨一點半，鍵盤聲與笑聲依然不斷，你躺在床上睜著眼睛完全無法入睡……`,
+          choices: [
+            { label: "A. 戴上耳塞默默忍耐，不想因為這種小事破壞室友感情。", feedback: "你避免了當下的正面衝突，但委屈與睡眠不足累積在心裡。忍耐雖然短暫和平，卻可能讓未來的壓力越滾越大。", items: ["cloud", "headset"], stat: "emotion", flag: "ch2Negative", sel: ["selfManagement"] },
+            { label: "B. 忍不住火氣，直接大聲要求室友「現在立刻安靜，我要睡覺！」", feedback: "室友嚇了一跳並關掉了遊戲，但宿舍氣氛瞬間降到冰點。直接表達底線雖然有效，但情緒化的語氣也讓雙方都感到不舒服。", items: ["cloud", "headset"], stat: "independent", flag: "ch2Negative", sel: ["selfAwareness"] },
+            { label: "C. 隔天找個大家都有空的輕鬆時間，提議一起討論「宿舍生活公約」。", feedback: "透過「我訊息」表達自己早八需要睡眠的需求，大家也順便討論了冷氣溫度與打掃輪值。室友表示其實沒注意到吵到你，雙方建立了尊重界線的共識！", items: ["headset", "heart"], stat: "communicator", flag: "ch2Positive", sel: ["socialAwareness", "relationship", "decisionMaking"] },
+            { label: "D. 先向宿舍輔導員（樓長）請教協調技巧，再請輔導員協助召開寢室會議。", feedback: "透過第三方中立的引導，室友們更客觀地聽見彼此的需求。你體會到「尋求專業協助」能讓溝通更順利！", items: ["headset"], stat: "helpSeeker", flag: "ch2Positive", sel: ["relationship", "decisionMaking"] }
+          ]
+        };
+      }
+    }
+
+    // ==================== 第三章 ====================
+    if (chapterId === 3) {
+      return {
+        tag: "第三章｜關卡主題：自主學習與時間管理",
+        title: "大學課業生存戰！自由的代價",
+        goal: "任務目標：完成課業安排，找出適合自己的學習方式（SEL：自我管理、負責任的決策）",
+        chainCheck: () => {
+          if (gameState.flags.ch2Negative) {
+            return "⚠️【事件連鎖觸發】因為上一章的生活界線或居住壓力尚未圓滿解決，你這週精神與情緒有點消耗，面對課業壓力更覺得吃力！";
+          } else if (gameState.flags.ch2Positive) {
+            return "✨【事件連鎖觸發】因為上一章成功溝通並安頓好生活界線，你這週精神飽滿，更有餘裕面對大學課業的挑戰！";
+          }
+          return "";
+        },
+        story: (name) => `進入大學後，教授不會每天盯著你交作業。這天你打開數位學習平台，赫然發現下週有三份報告要交、還有一場期中小考！更糟的是，其中一門課的理論你完全聽不懂，看著同學們紛紛開始準備，你感到一陣焦慮……`,
+        choices: [
+          { label: "A. 買兩罐提神飲料，連續熬夜把所有作業硬拚完。", feedback: "你靠著意志力在死線前交出了作業，但身體疲憊不堪，對課程內容也一知半解。你體會到「臨時抱佛腳」的高昂代價。", items: ["cloud", "hourglass"], stat: "independent", sel: ["selfManagement"] },
+          { label: "B. 壓力太大了，先追兩集劇放鬆一下，等有靈感再開始動工。", feedback: "短暫的逃避讓你喘了口氣，但越接近截止日焦慮感反而倍增。你發現「拖延」往往來自於對任務感到不知所措。", items: ["cloud", "shield"], stat: "emotion", sel: ["selfAwareness"] },
+          { label: "C. 拿出筆記本列出所有待辦事項，按急迫性排定每天的進度表。", feedback: "當你把龐大的壓力拆解成「今天只要完成 500 字」的小目標時，焦慮感瞬間下降了一半！你掌握了自主管理的節奏。", items: ["hourglass", "shield"], stat: "independent", sel: ["selfManagement", "decisionMaking"] },
+          { label: "D. 鼓起勇氣在課後請教教授，並約同學一起去圖書館討論不懂的章節。", feedback: "教授其實非常歡迎學生發問，同學也跟你分享了筆記重點！原來主動求助能省下自己摸索好幾個小時的時間。", items: ["hourglass", "sun"], stat: "helpSeeker", sel: ["relationship", "decisionMaking"] }
+        ]
+      };
+    }
+
+    // ==================== 第四章 ====================
+    if (chapterId === 4) {
+      return {
+        tag: "第四章｜關卡主題：團隊合作與衝突處理",
+        title: "分組地獄！我的隊友在哪裡？",
+        goal: "任務目標：完成小組報告，並處理團隊合作中的問題（SEL：社會覺察、人際關係技巧、負責任的決策）",
+        story: (name) => `通識課期中報告採五人分組。距離上台報告只剩三天，群組裡卻一片死寂：負責做簡報的組員已讀不回、另一位組員堅持己見不願修改，還有人分配到的資料至今一個字都沒交。眼看分數就要受影響，你決定……`,
+        choices: [
+          { label: "A. 自己熬夜把所有人的份全部做完，避免影響成績。", feedback: "報告順利完成了，但你累到快崩潰，心裡也對組員充滿怨氣。你發現「過度承擔」雖然保住了分數，卻剝奪了團隊學習負責的機會。", items: ["cloud", "badge"], stat: "independent", sel: ["selfManagement"] },
+          { label: "B. 在群組直接點名指責不做事的組員：「再不交資料就跟老師報告！」", feedback: "組員雖然嚇到趕緊交出資料，但品質草率，團隊氣氛也變得非常尷尬。強硬施壓能換來服從，卻難以換來真正的合作。", items: ["cloud", "badge"], stat: "independent", sel: ["decisionMaking"] },
+          { label: "C. 在群組發起 15 分鐘線上語音會議，重新確認分工與明確的截止時間。", feedback: "透過語音溝通，大家發現原本的分工太模糊。重新調整任務後，每個人都清楚自己該做什麼，報告順利如期完成！", items: ["badge", "sun"], stat: "communicator", sel: ["relationship", "decisionMaking"] },
+          { label: "D. 私下傳訊息關心沒交資料的組員，了解他是不是遇到什麼困難。", feedback: "原來那位組員最近家裡有事加上不會用簡報軟體，才不敢在群組說話。你教他基本操作後，他非常感激並認真完成了資料搜集！", items: ["badge", "heart"], stat: "communicator", sel: ["socialAwareness", "relationship"] }
+        ]
+      };
+    }
+
+    // ==================== 第五章 ====================
+    if (chapterId === 5) {
+      if (type === "home") {
+        return {
+          tag: "第五章｜通勤族路線：家庭經濟溝通與自主規劃",
+          title: "月底生存挑戰！住家裡就不用零用錢嗎？",
+          goal: "任務目標：整理大學必要支出，並與父母理性溝通零用錢與打工規劃（SEL：自我管理、人際關係技巧）",
+          hasBudgetGame: true,
+          story: (name) => `父母認為「你吃家裡、住家裡，交通費也幫你出了」，所以每個月只給少少的零用錢。但上了大學後，買原文書、系學會費、跟同學聚餐樣樣都要錢！月底到了，你想跟同學去出遊或買新筆電卻完全沒預算，此時媽媽剛好問你最近錢夠不夠用……`,
+          choices: [
+            { label: "A. 什麼都不說，午餐都吃超商最便宜的麵包省錢。", feedback: "你展現了體貼，但長期省餐費也影響健康。其實讓父母了解大學生真實的社交與學習開銷，並不是貪心。", items: ["wallet", "shield"], stat: "independent", sel: ["selfManagement"] },
+            { label: "B. 抱怨同學零用錢都很多，覺得父母把你當小學生看。", feedback: "拿別人比較讓父母覺得不被體諒，溝通反而失焦。你發現「情緒抱怨」很難換來真正的經濟支持。", items: ["cloud", "wallet"], stat: "emotion", sel: ["selfAwareness"] },
+            { label: "C. 列出書費、餐費與社交必要開銷明細給父母看，理性討論預算調整。", feedback: "父母看到你條理分明的記帳紀錄，才發現原來大學開銷跟高中差這麼多，欣然同意適度增加你的生活津貼！", items: ["wallet", "heart"], stat: "communicator", sel: ["relationship", "decisionMaking"] },
+            { label: "D. 主動跟父母討論想申請校內工讀或接家教，靠自己賺取額外娛樂基金。", feedback: "父母看到你願意為自己的「想要」付出努力，非常支持你的決定！你踏出了經濟獨立的重要一步。", items: ["wallet", "sun"], stat: "independent", sel: ["selfManagement", "decisionMaking"] }
+          ]
+        };
+      } else if (type === "rent") {
+        return {
+          tag: "第五章｜校外獨居路線：自由背後的財務管理",
+          title: "月底生存挑戰！一度電 6 元的震撼教育",
+          goal: "任務目標：檢視獨居生活開銷，學習對消費負責並與家人坦誠溝通（SEL：自我管理、負責任的決策）",
+          hasBudgetGame: true,
+          story: (name) => `校外租屋完全沒人管冷氣開幾度，結果月底收到房東傳來的電費帳單高達 3,500 元，加上房租、餐費與跟朋友聚餐，生活費直接見底！下週還要繳管理費，你不敢讓父母知道自己把錢花光了……`,
+          choices: [
+            { label: "A. 刷信用卡或跟同學借錢周轉，想說下個月再慢慢還。", feedback: "借貸雖然暫時填補了缺口，卻讓下個月的財務壓力雪上加霜。你體會到「預支未來」的風險。", items: ["cloud", "wallet"], stat: "emotion", sel: ["selfAwareness"] },
+            { label: "B. 每天吃白吐司配開水，連冷氣和電燈都不敢開，硬撐到下個月。", feedback: "你展現了對自己負責的決心，但極端節省讓生活品質大打折扣。其實面對財務失誤，更重要的是檢討原因。", items: ["wallet", "shield"], stat: "independent", sel: ["selfManagement"] },
+            { label: "C. 誠實向父母說明電費估算失誤的經過，提出下個月的節電與記帳計畫。", feedback: "父母肯定你勇於承認錯誤且有具體改善方案，先幫你度過這次難關，也稱讚你從經驗中學會了理財！", items: ["wallet", "heart"], stat: "communicator", sel: ["relationship", "decisionMaking"] },
+            { label: "D. 主動去向房東確認電表度數計算方式，並重新調整每週餐費與娛樂預算。", feedback: "你學會了核對帳單細節與建立預備金觀念，真正掌握了校外獨立生活的理財關鍵！", items: ["wallet", "sun"], stat: "independent", sel: ["selfManagement", "decisionMaking"] }
+          ]
+        };
+      } else if (type === "share") {
+        return {
+          tag: "第五章｜校外合租路線：共有採買與金錢界線",
+          title: "月底生存挑戰！合租公基金該怎麼算？",
+          goal: "任務目標：處理合租公寓的公共日用品採買與伙食分攤，學會健康的金錢溝通（SEL：人際關係技巧、負責任的決策）",
+          hasBudgetGame: true,
+          story: (name) => `合租一個月後，廚房的洗碗精、客廳衛生紙和垃圾袋都用完了。前幾次都是你順手去大賣場買回來，想說幾百塊而已沒跟室友收錢；但到了月底你發現自己生活費快見底了，而室友們似乎已經習慣「家裡永遠會有衛生紙可以用」……`,
+          choices: [
+            { label: "A. 繼續自己默默買單，覺得開口跟朋友要幾十塊太小氣了。", feedback: "你很重視朋友情誼，但長期單方面付出會讓你越來越委屈。真正的友誼需要建立在對等的責任上。", items: ["cloud", "wallet"], stat: "emotion", sel: ["socialAwareness"] },
+            { label: "B. 把發票直接拍在客廳桌上，臉色很難看地說「自己看一看轉帳給我」。", feedback: "室友被你突然的怒氣嚇到，雖然轉了錢，但大家心裡都覺得疙瘩。累積到爆發才溝通往往最傷感情。", items: ["cloud", "contract"], stat: "independent", sel: ["selfAwareness"] },
+            { label: "C. 提議建立「公寓公基金（每人每月交 300 元）」並用記帳 App 透明記錄。", feedback: "室友們一致贊成！有了公基金後，採買日用品再也不用誰先墊錢、誰不好意思開口，合租生活變得超輕鬆！", items: ["wallet", "contract", "sun"], stat: "communicator", sel: ["relationship", "decisionMaking"] },
+            { label: "D. 盤點自己的個人開銷與合租支出，與家人分享這套合租理財經驗。", feedback: "家人看到你懂得用制度解決人際與金錢問題，對你的獨立能力刮目相看！", items: ["wallet", "heart"], stat: "independent", sel: ["selfManagement", "relationship"] }
+          ]
+        };
+      } else if (type === "relative") {
+        return {
+          tag: "第五章｜住親戚家路線：人情壓力與感恩回饋",
+          title: "月底生存挑戰！不收房租的人情壓力好大",
+          goal: "任務目標：調適寄居親戚家免房租的心理壓力，學習用適度方式表達感謝（SEL：社會覺察、人際關係技巧）",
+          hasBudgetGame: true,
+          story: (name) => `住在阿姨家完全不用付房租，阿姨每天還煮豐盛的晚餐給你吃，甚至週末塞零用錢說「在外面念書多買點好吃的」。但月底到了，你看著帳戶裡的錢，心裡卻充滿矛盾：拿了阿姨的錢覺得很不好意思，想請阿姨一家吃飯或買禮物回饋，又怕太破費或被說見外……`,
+          choices: [
+            { label: "A. 覺得虧欠太多，硬是花掉半個月生活費買昂貴禮盒送阿姨，結果月底自己吃泡麵。", feedback: "你的心意非常真誠，但超出能力範圍的回禮反而讓自己陷入經濟困境，長輩知道了也會心疼。", items: ["cloud", "wallet"], stat: "emotion", sel: ["socialAwareness"] },
+            { label: "B. 覺得既然阿姨這麼熱情就心安理得接受，把生活費拿去跟同學吃大餐。", feedback: "雖然荷包很寬裕，但久而久之容易把別人的善意當成理所當然，忽略了維繫關係的溫度。", items: ["wallet", "shield"], stat: "independent", sel: ["selfManagement"] },
+            { label: "C. 婉拒阿姨的零用錢，改用生活費買大家愛吃的水果甜點，並主動幫忙分擔家務。", feedback: "阿姨開心地收下水果，還誇你既貼心又懂事！用能力所及的溫暖行動回饋，是最自然不造作的相處之道。", items: ["wallet", "heart", "sun"], stat: "communicator", sel: ["socialAwareness", "relationship", "decisionMaking"] },
+            { label: "D. 跟父母討論這份心情，請父母逢年過節正式向阿姨表達謝意，自己則專注把書念好。", feedback: "透過父母從長輩層面的禮數往來，你卸下了沉重的人情包袱，能更安心地專注在大學生活上！", items: ["heart", "shield"], stat: "helpSeeker", sel: ["relationship", "decisionMaking"] }
+          ]
+        };
+      } else {
+        // 校內宿舍合住
+        return {
+          tag: "第五章｜校內宿舍合住路線：經濟管理與家庭溝通",
+          title: "月底生存挑戰！錢包正在哭泣",
+          goal: "任務目標：整理生活支出，並學習與家人溝通經濟問題（SEL：自我管理、人際關係技巧）",
+          hasBudgetGame: true,
+          story: (name) => `月底到了，你打開網銀帳戶，發現餘額只剩下 8,000 元要撐過接下來的日子（包含下個月初的支出）。回想這個月，除了三餐與日用品，還跟朋友吃了好幾頓聚餐、買了不少東西。此時媽媽打電話來關心，並提到最近家裡開銷大，下個月可能沒辦法多給零用錢，同時朋友又傳訊約你週末去吃燒肉……`,
+          choices: [
+            { label: "A. 跟媽媽說「我過得很好不用擔心」，自己默默吃泡麵撐到下個月。", feedback: "你展現了不想讓家人擔心的體貼，但長期營養不均衡也傷身體。其實適度讓家人了解你的真實狀況，也是一種信任。", items: ["wallet", "shield"], stat: "independent", sel: ["selfManagement"] },
+            { label: "B. 抱怨物價太高，直接要求父母下個月一定要多匯一點生活費。", feedback: "父母在電話那頭嘆了口氣，雖然答應再想想辦法，但你心裡也有點過意不去。你開始反思「想要」與「需要」的差別。", items: ["cloud", "wallet"], stat: "emotion", sel: ["selfAwareness"] },
+            { label: "C. 誠實跟媽媽說明目前的開銷結構，並一起討論下個月可行的預算分配。", feedback: "媽媽看到你認真檢視自己的花費，不但沒有責怪你，還稱讚你長大了，並分享了省錢買菜的小撇步！", items: ["wallet", "heart"], stat: "communicator", sel: ["relationship", "decisionMaking"] },
+            { label: "D. 婉拒朋友的燒肉聚餐，改約去校園草地野餐，並開始記錄每日消費。", feedback: "朋友完全理解你的預算考量，反而覺得草地野餐更有趣！你學會了不為了社交壓力打腫臉充胖子，真正掌握了金錢自主權。", items: ["wallet", "sun"], stat: "independent", sel: ["selfManagement", "decisionMaking"] }
+          ]
+        };
+      }
+    }
+
+    // ==================== 第六章 ====================
+    if (chapterId === 6) {
+      return {
+        tag: "第六章｜關卡主題：自我認同與成長",
+        title: "新手畢業！找到自己的大學節奏",
+        goal: "任務目標：整理成長經驗，接納自我步調（SEL：五大核心能力整合）",
+        story: (name) => `學期末將近，你已經不再是剛進校門時那個連教室都找不到的大一新生了。然而，看著期中考不甚理想的成績單，再滑開社群媒體看到同學在社團發光發熱、參加各種競賽，你突然感到一陣迷惘：「我是不是落後別人了？我真的適合這個科系嗎？」`,
+        choices: [
+          { label: "A. 強迫自己報名三個社團與讀書會，一定要跟上別人的腳步。", feedback: "行程表塞滿了，但你卻感到越來越疲憊。你漸漸明白：別人的精彩不一定適合自己，盲目追趕只會迷失方向。", items: ["cloud", "explorer"], stat: "emotion", sel: ["selfAwareness"] },
+          { label: "B. 靜下心回顧這學期的學習紀錄，調整讀書方法，專注於自己感興趣的領域。", feedback: "當你停止與他人比較，把目光放回自己身上時，你發現自己其實進步了很多！你找到了最舒服的學習節奏。", items: ["sun", "explorer"], stat: "independent", sel: ["selfAwareness", "selfManagement"] },
+          { label: "C. 預約導師時間與學校諮商中心，跟師長聊聊對科系與未來的迷惘。", feedback: "導師分享了自己大學也曾迷惘的經驗，諮商師也陪你梳理了內在價值觀。你發現「迷惘」正是探索自我的開始！", items: ["heart", "explorer"], stat: "helpSeeker", sel: ["selfAwareness", "relationship", "decisionMaking"] },
+          { label: "D. 寫下屬於自己的「大一下學期生活提案」，重新設定三個小目標。", feedback: "你把焦慮轉化為具體的行動藍圖，不再被別人的時區綁架。恭喜你，真正成為自己大學生活的主人！", items: ["compass", "sun", "explorer"], stat: "emotion", sel: ["selfManagement", "decisionMaking"] }
+        ]
+      };
+    }
+  }
+
+  // NPC 資料庫
+  const NPC_LIST = [
+    { name: "🧑‍💼 宿舍輔導員 & 校外賃居專員", role: "協助處理住宿、合租公約及校外房東合約糾紛", advice: "「無論是宿舍作息衝突、校外合租電費爭議，還是房東不修繕，記得保留對話與拍照紀錄，學校住宿與賃居中心都有免費諮詢與協調資源！」" },
+    { name: "👩‍🏫 系上導師（林教授）", role: "協助課業規劃及學習適應", advice: "「大學課程深度跟高中完全不同，聽不懂千萬不要不好意思！善用老師的 Office Hour 或學校的學習資源中心（TA課輔），主動發問是大學生最重要的超能力。」" },
+    { name: "🧑‍🎓 直屬學長姐（阿凱學長）", role: "分享合租分帳、通勤與大學生活避雷指南", advice: "「合租公寓一定要在一開始就講清楚冷氣電費跟公基金怎麼算！住親戚家或家裡則記得提前報備晚歸時間，就能省去很多溝通摩擦喔！」" },
+    { name: "🧠 學校諮商師（蘇心理師）", role: "提供情緒支持、人際界線與人情壓力調適", advice: "「寄居親戚家的拘束感、合租怕傷和氣的委屈，或是一個人住的孤單，這些情緒都很真實。如果你想找個安全的地方梳理界線與情緒，歡迎隨時來諮商中心聊聊。」" },
+    { name: "🏡 家人（爸爸＆媽媽）", role: "提供情感支持及生活建議", advice: "「無論你住在哪裡，有什麼委屈、人情壓力或生活開銷問題，都可以跟我們商量。我們也在學習怎麼當大學生的父母，一起加油！」" }
+  ];
+
+  // 隨機事件資料庫（包含擬真手機來電事件 isPhoneCall: true）
+  const RANDOM_EVENTS = [
+    {
+      isPhoneCall: true,
+      callerAvatar: "🏡",
+      callerName: "媽媽（家裡）",
+      callerNote: "「最近在學校吃得好不好？住得還習慣嗎？有空跟媽聊一下～」",
+      choices: [
+        { text: "接聽視訊", icon: "📞", btnClass: "btn-accept", res: "接起電話看著螢幕裡家人的笑容，你分享了這幾天的生活趣事，一天的疲憊都消散了！", item: "heart", sel: ["relationship"] },
+        { text: "稍後回電", icon: "💬", btnClass: "btn-decline", res: "你先傳訊息說正在忙、晚點打回去，學會了在忙碌中安排屬於家人的溝通時間。", item: "compass", sel: ["selfManagement"] }
+      ]
+    },
+    {
+      isPhoneCall: true,
+      callerAvatar: "🧑‍🎓",
+      callerName: "同組同學・阿豪",
+      callerNote: "「喂！我們現在要去吃宵夜夜唱，要不要一起衝？雖然明天早八哈哈！」",
+      choices: [
+        { text: "接聽婉拒", icon: "📞", btnClass: "btn-accept", res: "你接起電話笑著婉拒邀約，守住了自己的作息原則，隔天精神飽滿地去上早八！", item: "shield", sel: ["selfManagement", "decisionMaking"] },
+        { text: "衝一波啦", icon: "🎉", btnClass: "btn-decline", res: "你答應一起去夜唱，玩得很開心，但隔天早八差點睡過頭，體會到了自由的代價！", item: "sun", sel: ["selfAwareness"] }
+      ]
+    },
+    {
+      isPhoneCall: false,
+      desc: "🍛【突發事件】中午在學生餐廳排隊時，遇到通識課同組但不太熟的同學，對方主動問你要不要一起坐？",
+      choices: [
+        { text: "欣然答應，趁機聊聊報告與各自興趣", res: "你們意外發現都喜歡同一部動漫，成功拓展了新的校園人際圈！", item: "heart", sel: ["socialAwareness", "relationship"] },
+        { text: "微笑點頭說今天想自己邊吃邊追劇", res: "你尊重自己想獨處充電的需求，度過了自在的午餐時光。", item: "shield", sel: ["selfAwareness", "selfManagement"] }
+      ]
+    }
+  ];
+
+  let currentChapterId = null;
+
+  function showScreen(screenId) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(screenId).classList.add("active");
+  }
+
+  function startGame() {
+    const nameInput = document.getElementById("input-name").value.trim();
+    gameState.playerName = nameInput || "小宇";
+    gameState.hometown = document.getElementById("input-hometown").value;
+
+    const dormSelect = document.getElementById("input-dorm");
+    gameState.dormType = dormSelect.value;
+    gameState.dormLabel = dormSelect.options[dormSelect.selectedIndex].text;
+
+    const badgeMap = {
+      dorm: "校內宿舍合住",
+      rent: "校外獨居",
+      share: "校外合租",
+      relative: "住親戚家",
+      home: "住家裡通勤"
+    };
+
+    document.getElementById("hud-name").textContent = gameState.playerName;
+    document.getElementById("hud-bg").textContent = badgeMap[gameState.dormType] || "校內宿舍合住";
+    document.getElementById("top-bar").classList.remove("hidden");
+
+    renderMap();
+    showScreen("screen-map");
+  }
+
+  // ==================== 3. 繪製路線地圖與明暗地標 ====================
+  function renderMap() {
+    const layer = document.getElementById("map-landmarks-layer");
+    layer.innerHTML = "";
+
+    const nextChapter = gameState.completedChapters.length + 1;
+    document.getElementById("hud-progress").textContent = gameState.completedChapters.length;
+
+    if (gameState.completedChapters.length >= 6) {
+      document.getElementById("ending-btn-wrap").style.display = "block";
+    }
+
+    // 依據解鎖進度點亮路線路徑顏色
+    const routePath = document.getElementById("route-path-base");
+    if (gameState.completedChapters.length >= 6) {
+      routePath.setAttribute("stroke", "#22c55e");
+    } else if (gameState.completedChapters.length >= 1) {
+      routePath.setAttribute("stroke", "#3b82f6");
+    } else {
+      routePath.setAttribute("stroke", "#94a3b8");
+    }
+
+    getMapLocations().forEach(loc => {
+      const node = document.createElement("div");
+      node.className = "map-landmark";
+      node.style.left = loc.x;
+      node.style.top = loc.y;
+
+      let badgeText = "";
+      let isClickable = false;
+
+      if (loc.chapter === 0) {
+        node.classList.add("free-node");
+        badgeText = "💬";
+        isClickable = true;
+      } else if (gameState.completedChapters.includes(loc.chapter)) {
+        node.classList.add("completed-node");
+        badgeText = "✓";
+        isClickable = true;
+      } else if (loc.chapter === nextChapter) {
+        node.classList.add("active-node");
+        badgeText = loc.chapter;
+        isClickable = true;
+      } else {
+        // 尚未解鎖區域：呈現暗色地標
+        node.classList.add("locked-node");
+        badgeText = "🔒";
+      }
+
+      node.innerHTML = `
+        <div class="landmark-pin">
+          <span>${loc.icon}</span>
+          <div class="landmark-badge">${badgeText}</div>
+        </div>
+        <div class="landmark-label">
+          <div class="landmark-title">${loc.name}</div>
+          <div class="landmark-sub">${loc.chapter === 0 ? loc.desc : (gameState.completedChapters.includes(loc.chapter) ? "✅ 已探索" : (loc.chapter === nextChapter ? "❗ 點擊進入任務" : "未解鎖區域"))}</div>
+        </div>
+      `;
+
+      if (isClickable) {
+        node.onclick = () => {
+          if (loc.chapter === 0) {
+            openNpcModal();
+          } else if (gameState.completedChapters.includes(loc.chapter)) {
+            alert(`你已經完成「${loc.name}（${loc.desc}）」囉！請前往亮起的下一個路線地標繼續冒險！`);
+          } else {
+            enterChapter(loc.chapter);
+          }
+        };
+      }
+
+      layer.appendChild(node);
+    });
+  }
+
+  function enterChapter(chapterId) {
+    currentChapterId = chapterId;
+    const data = getChapterData(chapterId);
+
+    document.getElementById("story-chapter-tag").textContent = data.tag;
+    document.getElementById("story-title").textContent = data.title;
+    document.getElementById("story-goal").textContent = data.goal;
+    document.getElementById("story-content").textContent = data.story(gameState.playerName);
+
+    // 2. 控制深夜宿舍失眠畫面顯示
+    const insomniaBox = document.getElementById("insomnia-visual-box");
+    if (data.insomniaScene) {
+      document.getElementById("insomnia-caption-title").textContent = data.insomniaScene.caption;
+      document.getElementById("insomnia-thought-text").textContent = data.insomniaScene.thought;
+      insomniaBox.style.display = "block";
+    } else {
+      insomniaBox.style.display = "none";
+    }
+
+    const chainBox = document.getElementById("story-chain-alert");
+    if (data.chainCheck && data.chainCheck()) {
+      chainBox.textContent = data.chainCheck();
+      chainBox.style.display = "block";
+    } else {
+      chainBox.style.display = "none";
+    }
+
+    document.getElementById("budget-minigame").style.display = data.hasBudgetGame ? "block" : "none";
+
+    const choicesDiv = document.getElementById("story-choices");
+    choicesDiv.innerHTML = "";
+    choicesDiv.style.display = "flex";
+    document.getElementById("story-feedback").style.display = "none";
+
+    data.choices.forEach(choice => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.textContent = choice.label;
+      btn.onclick = () => selectChoice(chapterId, data.title, choice);
+      choicesDiv.appendChild(btn);
+    });
+
+    showScreen("screen-story");
+  }
+
+  function selectChoice(chapterId, chapterTitle, choice) {
+    document.getElementById("story-choices").style.display = "none";
+    const fbBox = document.getElementById("story-feedback");
+    fbBox.style.display = "block";
+
+    document.getElementById("feedback-text").textContent = choice.feedback;
+
+    const rewardsDiv = document.getElementById("feedback-rewards");
+    rewardsDiv.innerHTML = "";
+
+    choice.items.forEach(itemKey => {
+      const item = ITEM_DB[itemKey];
+      if (!gameState.bag.some(b => b.id === item.id)) {
+        gameState.bag.push(item);
+      }
+      const pill = document.createElement("span");
+      pill.className = "reward-pill";
+      pill.textContent = `獲得道具：${item.icon} ${item.name}`;
+      rewardsDiv.appendChild(pill);
+    });
+
+    if (choice.stat) gameState.stats[choice.stat] += 1;
+    if (choice.flag) gameState.flags[choice.flag] = true;
+
+    if (choice.sel && Array.isArray(choice.sel)) {
+      choice.sel.forEach(key => {
+        if (gameState.selScores[key] !== undefined) {
+          gameState.selScores[key] += 1;
+        }
+      });
+    }
+
+    if (!gameState.completedChapters.includes(chapterId)) {
+      gameState.completedChapters.push(chapterId);
+      gameState.choicesHistory.push({
+        chapterId: chapterId,
+        chapter: chapterTitle,
+        choice: choice.label,
+        feedback: choice.feedback
+      });
+    }
+
+    document.getElementById("hud-bag-count").textContent = gameState.bag.length;
+  }
+
+  function goToMap() {
+    renderMap();
+    showScreen("screen-map");
+    if (gameState.completedChapters.length > 0 && gameState.completedChapters.length < 6 && Math.random() < 0.45) {
+      triggerRandomEvent();
+    }
+  }
+
+  // ==================== 1. 觸發隨機事件（含手機來電畫面） ====================
+  function triggerRandomEvent() {
+    const ev = RANDOM_EVENTS[Math.floor(Math.random() * RANDOM_EVENTS.length)];
+    const standardView = document.getElementById("random-standard-view");
+    const phoneView = document.getElementById("random-phone-view");
+    const resBox = document.getElementById("random-event-result");
+    const modalCard = document.getElementById("random-modal-card");
+
+    resBox.style.display = "none";
+
+    if (ev.isPhoneCall) {
+      // 切換為擬真手機來電畫面
+      standardView.style.display = "none";
+      phoneView.style.display = "block";
+      modalCard.style.background = "transparent";
+      modalCard.style.boxShadow = "none";
+
+      document.getElementById("phone-caller-avatar").textContent = ev.callerAvatar;
+      document.getElementById("phone-caller-name").textContent = ev.callerName;
+      document.getElementById("phone-caller-note").textContent = ev.callerNote;
+
+      const phoneBtns = document.getElementById("phone-call-buttons");
+      phoneBtns.innerHTML = "";
+      phoneBtns.style.display = "flex";
+
+      ev.choices.forEach(c => {
+        const wrap = document.createElement("div");
+        wrap.className = "call-btn-wrap";
+        wrap.innerHTML = `
+          <button class="call-circle-btn ${c.btnClass}">${c.icon}</button>
+          <span style="font-size:0.85rem; color:#e2e8f0; font-weight:bold;">${c.text}</span>
+        `;
+        wrap.onclick = () => {
+          phoneBtns.style.display = "none";
+          modalCard.style.background = "white";
+          modalCard.style.boxShadow = "0 20px 40px rgba(0,0,0,0.25)";
+          phoneView.style.display = "none";
+          resBox.style.display = "block";
+
+          const item = ITEM_DB[c.item];
+          if (!gameState.bag.some(b => b.id === item.id)) {
+            gameState.bag.push(item);
+            document.getElementById("hud-bag-count").textContent = gameState.bag.length;
+          }
+          if (c.sel) {
+            c.sel.forEach(k => { if (gameState.selScores[k] !== undefined) gameState.selScores[k] += 1; });
+          }
+          document.getElementById("random-result-text").innerHTML = `<strong>📱 通話結束：</strong><br>${c.res}<br><br><strong>🎁 獲得情緒道具：${item.icon} ${item.name}</strong>`;
+        };
+        phoneBtns.appendChild(wrap);
+      });
+    } else {
+      // 一般文字隨機事件
+      phoneView.style.display = "none";
+      standardView.style.display = "block";
+      modalCard.style.background = "white";
+      modalCard.style.boxShadow = "0 20px 40px rgba(0,0,0,0.2)";
+
+      document.getElementById("random-event-desc").textContent = ev.desc;
+      const choicesBox = document.getElementById("random-event-choices");
+      choicesBox.innerHTML = "";
+      choicesBox.style.display = "flex";
+
+      ev.choices.forEach(c => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.textContent = c.text;
+        btn.onclick = () => {
+          choicesBox.style.display = "none";
+          resBox.style.display = "block";
+          const item = ITEM_DB[c.item];
+          if (!gameState.bag.some(b => b.id === item.id)) {
+            gameState.bag.push(item);
+            document.getElementById("hud-bag-count").textContent = gameState.bag.length;
+          }
+          if (c.sel) {
+            c.sel.forEach(k => { if (gameState.selScores[k] !== undefined) gameState.selScores[k] += 1; });
+          }
+          document.getElementById("random-result-text").innerHTML = `${c.res}<br><strong>🎁 獲得情緒道具：${item.icon} ${item.name}</strong>`;
+        };
+        choicesBox.appendChild(btn);
+      });
+    }
+
+    document.getElementById("modal-random").classList.add("active");
+  }
+
+  function updateBudget() {
+    const food = parseInt(document.getElementById("b-food").value);
+    const life = parseInt(document.getElementById("b-life").value);
+    const fun = parseInt(document.getElementById("b-fun").value);
+    const save = parseInt(document.getElementById("b-save").value);
+
+    document.getElementById("val-food").textContent = food.toLocaleString() + " 元";
+    document.getElementById("val-life").textContent = life.toLocaleString() + " 元";
+    document.getElementById("val-fun").textContent = fun.toLocaleString() + " 元";
+    document.getElementById("val-save").textContent = save.toLocaleString() + " 元";
+
+    const total = food + life + fun + save;
+    const summary = document.getElementById("budget-summary");
+    if (total > 8000) {
+      summary.style.color = "#dc2626";
+      summary.textContent = `⚠️ 目前總配置：${total.toLocaleString()} / 8,000 元（超支 ${(total - 8000).toLocaleString()} 元囉！請調整分配）`;
+    } else if (total < 8000) {
+      summary.style.color = "#d97706";
+      summary.textContent = `💡 目前總配置：${total.toLocaleString()} / 8,000 元（還有 ${(8000 - total).toLocaleString()} 元未分配）`;
+    } else {
+      summary.style.color = "#15803d";
+      summary.textContent = `✅ 目前總配置：8,000 / 8,000 元（完美收支平衡！）`;
+    }
+  }
+
+  function openBagModal() {
+    const grid = document.getElementById("bag-grid");
+    const msgBox = document.getElementById("bag-interactive-msg");
+    msgBox.style.display = "none";
+    grid.innerHTML = "";
+
+    if (gameState.bag.length === 0) {
+      grid.innerHTML = `<p style="color:var(--text-muted); grid-column:1/-1;">背包目前空空的，快去校園路線地圖探索事件吧！</p>`;
+    } else {
+      gameState.bag.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "bag-item";
+        div.style.cursor = "pointer";
+        div.innerHTML = `
+          <div class="icon">${item.icon}</div>
+          <div style="font-weight:bold; margin:4px 0;">${item.name}</div>
+          <div style="font-size:0.8rem; color:var(--text-muted);">${item.desc}</div>
+        `;
+        div.onclick = () => {
+          msgBox.style.display = "block";
+          msgBox.innerHTML = `<strong>使用【${item.icon} ${item.name}】：</strong>${item.actionText}`;
+        };
+        grid.appendChild(div);
+      });
+    }
+    document.getElementById("modal-bag").classList.add("active");
+  }
+
+  function openNpcModal() {
+    const list = document.getElementById("npc-list");
+    const replyBox = document.getElementById("npc-reply-box");
+    replyBox.style.display = "none";
+    list.innerHTML = "";
+
+    NPC_LIST.forEach(npc => {
+      const card = document.createElement("div");
+      card.className = "npc-card";
+      card.innerHTML = `
+        <div>
+          <div style="font-weight:bold; color:var(--primary-dark);">${npc.name}</div>
+          <div style="font-size:0.85rem; color:var(--text-muted);">${npc.role}</div>
+        </div>
+        <button class="btn btn-accent" style="font-size:0.85rem;">請教建議</button>
+      `;
+      card.querySelector("button").onclick = () => {
+        gameState.flags.askedHelpCount += 1;
+        gameState.stats.helpSeeker += 1;
+        gameState.selScores.relationship += 1;
+        replyBox.style.display = "block";
+        replyBox.innerHTML = `<strong>${npc.name} 說：</strong><br>${npc.advice}`;
+      };
+      list.appendChild(card);
+    });
+    document.getElementById("modal-npc").classList.add("active");
+  }
+
+  function openLogModal() {
+    const list = document.getElementById("log-list");
+    list.innerHTML = "";
+
+    if (gameState.choicesHistory.length === 0) {
+      list.innerHTML = `<p style="color:var(--text-muted);">尚未完成任何章節任務。</p>`;
+    } else {
+      gameState.choicesHistory.forEach(entry => {
+        const item = document.createElement("div");
+        item.style.background = "#f8fafc";
+        item.style.padding = "12px";
+        item.style.borderRadius = "10px";
+        item.style.borderLeft = "4px solid var(--primary)";
+        item.innerHTML = `
+          <div style="font-weight:bold; color:var(--primary-dark);">${entry.chapter}</div>
+          <div style="font-size:0.9rem; margin:4px 0; color:#1d4ed8;">你的選擇：${entry.choice}</div>
+          <div style="font-size:0.85rem; color:var(--text-muted);">${entry.feedback}</div>
+        `;
+        list.appendChild(item);
+      });
+    }
+    document.getElementById("modal-log").classList.add("active");
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("active");
+  }
+
+  // 生成個人化 SEL 分析報告與行動指南
+  function showEnding() {
+    document.getElementById("end-name").textContent = gameState.playerName;
+    document.getElementById("end-bg").textContent = `${gameState.hometown}｜${gameState.dormLabel}`;
+    document.getElementById("copy-toast").style.display = "none";
+
+    const traitsDiv = document.getElementById("ending-traits");
+    traitsDiv.innerHTML = "";
+
+    const s = gameState.stats;
+    const earnedTraits = [];
+
+    if (s.independent >= 2) earnedTraits.push({ title: "🏠 獨立生活家", desc: "你擅長管理自己的時間、契約權益與生活開銷，面對未知環境能冷靜規劃並承擔選擇。" });
+    if (s.communicator >= 2) earnedTraits.push({ title: "💬 人際溝通達人", desc: "你願意真誠表達需求，也懂得傾聽室友、親友與組員的立場，建立健康的互動界線。" });
+    if (s.emotion >= 2) earnedTraits.push({ title: "🧭 情緒探索者", desc: "你能敏銳察覺自己的思鄉、孤單與人情壓力，並接納每一種情緒都是成長的養分。" });
+    if (s.helpSeeker >= 1 || gameState.flags.askedHelpCount >= 1) {
+      earnedTraits.push({ title: "🤝 勇敢求助者", desc: "你知道獨立不是單打獨鬥，懂得在關鍵時刻善用導師、賃居中心與諮商資源。" });
+    }
+
+    earnedTraits.push({ title: "⚖️ 生活平衡大師", desc: "你在課業、人際、家庭與自我照顧之間不斷嘗試調整，找到了專屬自己的大學節奏！" });
+
+    earnedTraits.forEach(t => {
+      const tag = document.createElement("span");
+      tag.className = "trait-tag";
+      tag.textContent = t.title;
+      traitsDiv.appendChild(tag);
+    });
+
+    const descDiv = document.getElementById("ending-description");
+    descDiv.innerHTML = earnedTraits.map(t => `<p style="margin-bottom:8px;"><strong>${t.title}：</strong>${t.desc}</p>`).join("");
+
+    const selMeta = [
+      { key: "selfAwareness", name: "自我覺察（Self-Awareness）", color: "#3b82f6", desc: "辨認自己的思鄉、孤單、焦慮與需求" },
+      { key: "selfManagement", name: "自我管理（Self-Management）", color: "#10b981", desc: "情緒調節、時間規劃與消費預算控制" },
+      { key: "socialAwareness", name: "社會覺察（Social Awareness）", color: "#f59e0b", desc: "同理室友、組員與家人的不同立場" },
+      { key: "relationship", name: "人際關係技巧（Relationship Skills）", color: "#ec4899", desc: "清晰表達界線、協商分工與適時求助" },
+      { key: "decisionMaking", name: "負責任的決策（Responsible Decision-Making）", color: "#8b5cf6", desc: "評估選擇後果並承擔責任" }
+    ];
+
+    const barsContainer = document.getElementById("sel-bars-container");
+    barsContainer.innerHTML = "";
+
+    let topSkill = selMeta[0];
+    let lowestSkill = selMeta[0];
+
+    selMeta.forEach(item => {
+      const score = gameState.selScores[item.key] || 1;
+      if (score > (gameState.selScores[topSkill.key] || 1)) topSkill = item;
+      if (score < (gameState.selScores[lowestSkill.key] || 1)) lowestSkill = item;
+
+      const pct = Math.min(100, Math.round((score / 6) * 100));
+      const row = document.createElement("div");
+      row.className = "sel-bar-row";
+      row.innerHTML = `
+        <div class="sel-bar-label">
+          <span>${item.name} <span style="font-weight:normal; color:var(--text-muted); font-size:0.85rem;">— ${item.desc}</span></span>
+          <span style="color:${item.color};">${pct}%</span>
+        </div>
+        <div class="sel-bar-track">
+          <div class="sel-bar-fill" style="width:${pct}%; background:${item.color};"></div>
+        </div>
+      `;
+      barsContainer.appendChild(row);
+    });
+
+    document.getElementById("sel-analysis-intro").textContent =
+      `在面對六大生活關卡時，你展現了獨特的應對風格，沒有標準答案，每一種選擇都反映了你當下的保護機制與成長潛力：`;
+
+    const encourageBox = document.getElementById("sel-encouragement-box");
+    encourageBox.innerHTML = `
+      <p><strong>🌟 你的亮點優勢【${topSkill.name}】：</strong><br>
+      你在這趟冒險中最常運用「${topSkill.desc}」來面對挑戰！這代表你在進入新環境時，已經具備很棒的自我保護與適應天賦，請好好肯定自己的這份力量。</p>
+      <p style="margin-top:8px;"><strong>🌱 下一步成長邀請【${lowestSkill.name}】：</strong><br>
+      大學四年的時間很長，接下來你也可以試著多練習「${lowestSkill.desc}」。當你把這塊拼圖也補上時，面對突發狀況會更加游刃有餘！</p>
+    `;
+
+    const livingComments = {
+      dorm: `你選擇了<strong>校內宿舍合住</strong>路線，這代表你正在學習「與不同生活習慣的人共處」。團體生活最難的不是忍讓，而是溫和地說出自己的界線。`,
+      rent: `你選擇了<strong>校外獨自租屋</strong>路線，擁有高度自由的同時，你也體驗到獨自面對房東、合約與帳單的重量。能為自己的生活空間負責，是非常了不起的獨立表現！`,
+      share: `你選擇了<strong>校外合租公寓</strong>路線，在朋友情誼與公共空間、電費分攤之間尋找平衡，這是提前預習社會人際契約的寶貴經驗。`,
+      relative: `你選擇了<strong>住親戚家</strong>路線，在寄居的禮貌與自我空間之間拿捏分寸非常不容易，懂得感恩同時不委屈自己，是一門高情商的藝術。`,
+      home: `你選擇了<strong>住家裡通勤</strong>路線，雖然省下了房租，卻需要花更多心力與父母溝通「我已經長大了」的自主空間，同時主動經營校園社交圈。`
+    };
+
+    const hasSignalItems = gameState.bag.some(i => i.type === "emotion_signal");
+    const bagComment = hasSignalItems
+      ? `你的情緒背包裡收錄了「壓力烏雲」或「思鄉孤單雨滴」，這<strong>完全不是扣分</strong>，而是代表你誠實面對了大一新生必然會有的情緒波動，並且透過連結愛心、溝通耳機或時間沙漏找到了前進的方式！`
+      : `你的情緒背包充滿了陽光、愛心與行動工具，顯示你在面對挑戰時非常積極調適！也別忘了，偶爾感到疲憊或想家時，允許自己脆弱一下也是很健康的喔。`;
+
+    document.getElementById("living-and-bag-analysis").innerHTML = `
+      <p style="margin-bottom:8px;">${livingComments[gameState.dormType] || ""}</p>
+      <p>${bagComment}</p>
+    `;
+
+    const itemsDiv = document.getElementById("ending-items");
+    itemsDiv.innerHTML = gameState.bag.map(item => `
+      <span class="reward-pill">${item.icon} ${item.name}</span>
+    `).join("");
+
+    const guides = [];
+
+    if (gameState.flags.ch2Negative) {
+      guides.push("🗣️ <strong>練習「溫和而堅定」的界線溝通：</strong>在第二章的居住考驗中你選擇了忍耐或激烈反應，真實生活中遇到室友、房東或家人越界時，試著用「我覺得…因為…我希望我們可以…」的句型提前溝通，別讓委屈累積到爆發。");
+    } else {
+      guides.push("🤝 <strong>保持主動溝通的好習慣：</strong>你在居住與人際界線上展現了很棒的協商能力！開學後不妨主動與室友或家人建立定期聊天的習慣，讓彼此更了解近況。");
+    }
+
+    if (gameState.flags.askedHelpCount === 0) {
+      guides.push("🏫 <strong>認識至少一個校園支援管道：</strong>這次遊戲中你靠自己解決了所有關卡！但真實大學生活裡，別忘了系上導師、宿舍輔導員、校外賃居中心與諮商輔導中心都是免費且友善的後盾，遇到卡關時勇敢敲門吧！");
+    } else {
+      guides.push("🌟 <strong>繼續善用你的「求助超能力」：</strong>你在遊戲中主動向 NPC 尋求建議（共請教了 " + gameState.flags.askedHelpCount + " 次），懂得借力使力是成熟大人的表現，請把這份勇氣帶進真實校園！");
+    }
+
+    if (gameState.dormType === "home" || gameState.dormType === "relative") {
+      guides.push("📅 <strong>每週預留一段「校園深度社交時間」：</strong>住家裡或親戚家容易下課就趕著回家，建議每週至少安排一次跟同學一起吃午餐、待在圖書館或參加社團，讓自己與大學生活建立更深的連結。");
+    } else if (gameState.dormType === "rent" || gameState.dormType === "share") {
+      guides.push("📑 <strong>建立外宿「帳單與緊急聯絡小卡」：</strong>外宿自由但風險自負，建議把租賃合約拍照備份在雲端，並設定每月固定記帳日檢視電費與餐費，讓獨立生活更有安全感。");
+    } else {
+      guides.push("⏳ <strong>善用「週計畫表」掌控自由時間：</strong>離開高中固定課表後，每週日晚上花 10 分鐘列出下週報告死線與預算分配，就能避免期末熬夜與月底吃土的危機！");
+    }
+
+    const guideList = document.getElementById("personal-action-guide");
+    guideList.innerHTML = guides.map(g => `<li>${g}</li>`).join("");
+
+    showScreen("screen-ending");
+  }
+
+  function copyReportToClipboard() {
+    const name = gameState.playerName;
+    const bg = gameState.dormLabel;
+    const traits = Array.from(document.querySelectorAll("#ending-traits .trait-tag")).map(el => el.textContent).join("、");
+    const items = gameState.bag.map(i => `${i.icon}${i.name}`).join("、");
+    const guides = Array.from(document.querySelectorAll("#personal-action-guide li")).map((el, idx) => `${idx + 1}. ${el.textContent}`).join("\n");
+    const choices = gameState.choicesHistory.map(c => `- ${c.chapter}：${c.choice}`).join("\n");
+
+    const reportText = `【《大學新手村：我的生活我作主！》專屬 SEL 成長分析報告】
+新生姓名：${name}
+居住路線：${bg}
+獲得特質稱號：${traits}
+收集情緒與成長道具：${items}
+
+📌 我的關卡選擇歷程：
+${choices}
+
+🧭 給我的大學新生活行動指南：
+${guides}
+
+「大學生活沒有攻略大全，你不需要一次就學會所有事情，只要願意探索、嘗試與調整，就能慢慢找到屬於自己的生活方式。」`;
+
+    navigator.clipboard.writeText(reportText).then(() => {
+      document.getElementById("copy-toast").style.display = "block";
+    }).catch(() => {
+      alert("請手動選取畫面上的報告文字複製喔！");
+    });
+  }
+</script>
+</body>
+</html>
